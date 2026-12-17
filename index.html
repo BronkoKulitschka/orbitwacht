@@ -109,7 +109,8 @@ ul{text-align:left;margin:0 0 14px;padding-left:20px;font-size:15px}li{margin:4p
   </ul>
   <h3>Physik</h3>
   <ul>
-    <li>Planet, Mond und große Brocken ziehen an allem. Die Atmosphäre bremst, was ihr zu nahe kommt. Trümmerringe sinken dadurch langsam ab.</li>
+    <li>Planet, Mond und große Brocken ziehen an allem. Die Atmosphäre bremst, was ihr zu nahe kommt.</li>
+    <li>Zersprengte Brocken hinterlassen <b>Trümmer</b>. Entstehen sie nahe am Planeten oder am Mond auf einer gebundenen Bahn, fangen sie sich gegenseitig ein und bilden einen <b>Ring</b>. Er blockiert Schüsse, sinkt langsam ab und muss geräumt werden. Am besten mit dem Zeitzünder.</li>
     <li>Energie kostet <b>½·m·v²</b>. Schwere Geschosse und hohes Tempo sind teuer.</li>
     <li>Jeder Treffer überträgt Impuls und beschädigt die Struktur. Ist sie zerstört, zerbricht der Brocken.</li>
     <li>Fliegt ein Brocken mit Fluchtgeschwindigkeit aus dem Bild oder auf eine sichere Umlaufbahn, ist er abgewehrt. Sonst kommt er zurück (↩).</li>
@@ -170,8 +171,17 @@ const MOON={r:265,R:13,GM:16000};
 const moonW=Math.sqrt(GM/MOON.r)/MOON.r;
 const K=0.0022;                  // Energie pro (m·v²)
 const DT=1/120;                  // fester Physikschritt
-const RG=60;                     // Gravitationsparameter pro Masseneinheit eines Brockens
+const RG=60;
+const DEBRIS_V=22;               // maximale Streugeschwindigkeit der Trümmer                     // Gravitationsparameter pro Masseneinheit eines Brockens
 const ATM={H:8,CD:.6};          // Atmosphäre: Skalenhöhe und Bremsbeiwert
+const EXO={k:.004,H:50,top:260};  // dünne, weit reichende Exosphäre: bremst vor allem kleine Trümmer
+// Ballistischer Faktor cd: Bremsung ∝ Fläche/Masse ∝ 1/Radius. Kleine Trümmer werden stark gebremst,
+// große Brocken kaum. So können Trümmer eingefangen werden und einen Ring bilden (Aerocapture).
+const CD_RUB=2;
+// Ringzone (innerhalb ~4 Planetenradien bzw. der Hill-Sphäre des Mondes): Trümmer stoßen dort ständig unelastisch
+// aneinander. Das dämpft Abweichungen von der Kreisbahn, die Wolke flacht zu einem Ring ab (wie bei echten Planetenringen).
+// Vereinfachung: statt jeden Stoß zu rechnen, zieht eine Dämpfung die Geschwindigkeit langsam zur lokalen Kreisbahn.
+const RINGZ={max:165,moonMax:45,k:.3};
 const cfg={snd:true,vib:true,speed:0.7};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('orbitwacht-cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('orbitwacht-cfg',JSON.stringify(cfg))}catch(e){}};
@@ -211,14 +221,19 @@ st=fresh();
 
 // ================= Physik =================
 function moonPos(a){return[Math.cos(a)*MOON.r,Math.sin(a)*MOON.r]}
-function accel(x,y,vx,vy,ma){
+function accel(x,y,vx,vy,ma,cd=1,ring=false){
   let d2=x*x+y*y,d=Math.sqrt(d2),f=GM/(d2*d);let ax=-x*f,ay=-y*f;
-  if(d<R+60){const rho=Math.exp(-(d-R)/ATM.H)*ATM.CD;ax-=vx*rho;ay-=vy*rho} // Luftwiderstand
-  const [mx,my]=moonPos(ma);const dx=x-mx,dy=y-my;d2=dx*dx+dy*dy;d=Math.sqrt(d2);f=MOON.GM/(d2*d);
-  return[ax-dx*f,ay-dy*f];
+  if(d<R+EXO.top){const rho=(Math.exp(-(d-R)/ATM.H)*ATM.CD+EXO.k*Math.exp(-(d-R)/EXO.H))*cd;ax-=vx*rho;ay-=vy*rho} // Luftwiderstand
+  const [mx,my]=moonPos(ma);const dx=x-mx,dy=y-my,dm2=dx*dx+dy*dy,dm=Math.sqrt(dm2),fm=MOON.GM/(dm2*dm);
+  ax-=dx*fm;ay-=dy*fm;
+  if(ring){ // Kollisionsdämpfung in der Ringzone, Umlaufsinn bleibt erhalten
+    if(d<RINGZ.max&&d>R+8){const h=x*vy-y*vx,sg=h<0?-1:1,vc=Math.sqrt(GM/d);ax+=(-y/d*vc*sg-vx)*RINGZ.k;ay+=(x/d*vc*sg-vy)*RINGZ.k}
+    else if(dm<RINGZ.moonMax&&dm>MOON.R+4){const mvx=-Math.sin(ma)*moonW*MOON.r,mvy=Math.cos(ma)*moonW*MOON.r,rvx=vx-mvx,rvy=vy-mvy,h=dx*rvy-dy*rvx,sg=h<0?-1:1,vc=Math.sqrt(MOON.GM/dm);
+      ax+=(mvx-dy/dm*vc*sg-vx)*RINGZ.k;ay+=(mvy+dx/dm*vc*sg-vy)*RINGZ.k}}
+  return[ax,ay];
 }
 function step(b,ma,ex=0,ey=0,h=DT){ // semi-implizites Euler; ex/ey: Anziehung durch Brocken
-  const[ax,ay]=accel(b.x,b.y,b.vx,b.vy,ma);b.vx+=(ax+ex)*h;b.vy+=(ay+ey)*h;b.x+=b.vx*h;b.y+=b.vy*h;
+  const[ax,ay]=accel(b.x,b.y,b.vx,b.vy,ma,b.cd,b.ring);b.vx+=(ax+ex)*h;b.vy+=(ay+ey)*h;b.x+=b.vx*h;b.y+=b.vy*h;
 }
 // Anziehung durch große Brocken: GM = m·RG, geglättet mit dem Brockenradius
 function rockAcc(x,y,list,self){let ax=0,ay=0;
@@ -229,7 +244,7 @@ const heavyOf=l=>l.filter(r=>r.m>=10);
 // Bahnvorschau aller Brocken (15 s, inkl. Mond, Atmosphäre, gegenseitiger Anziehung)
 const PH_R=1/30,PN_R=Math.round(15/PH_R);
 function predictRocks(){
-  const B=st.rocks.map(r=>({x:r.x,y:r.y,vx:r.vx,vy:r.vy,m:r.m,r:r.r,dead:false,path:[],imp:-1}));let ma=st.moonA;const src=heavyOf(B);let acc;
+  const B=st.rocks.map(r=>({x:r.x,y:r.y,vx:r.vx,vy:r.vy,m:r.m,r:r.r,cd:r.cd,ring:r.ring,dead:false,path:[],imp:-1}));let ma=st.moonA;const src=heavyOf(B);let acc;
   for(let i=0;i<PN_R;i++){ma+=moonW*PH_R;
     if(i%3===0)acc=B.map(b=>b.dead?null:rockAcc(b.x,b.y,src,b));
     B.forEach((b,j)=>{if(b.dead)return;step(b,ma,acc[j][0],acc[j][1],PH_R);b.path.push(b.x,b.y);
@@ -272,7 +287,7 @@ const SFX={
 // ================= Wellen =================
 function mkRock(x,y,vx,vy,m,mat){
   const M=MAT[mat],r=M.rf*Math.cbrt(m),pts=[];for(let i=0;i<11;i++)pts.push(.78+Math.random()*.32);
-  return{x,y,vx,vy,m,mat,r,pts,rot:Math.random()*6,spin:(Math.random()-.5)*.8,hit:0,dmg:0};
+  return{x,y,vx,vy,m,mat,r,pts,cd:mat==='rubble'?CD_RUB:Math.min(1,4/r),ring:mat==='rubble',rot:Math.random()*6,spin:(Math.random()-.5)*.8,hit:0,dmg:0};
 }
 function startWave(){
   st.wave++;const n=st.wave;st.queue=[];
@@ -283,25 +298,14 @@ function startWave(){
     if(n>=2&&r<.3)mat='ice';else if(n>=3&&r<.55)mat='metal';
     st.queue.push({m,mat,delay:i*Math.max(3.5,7-n*.3)+Math.random()*1.5});
   }
-  // Trümmerringe: ab Welle 3 um den Planeten, ab Welle 4 um den Mond
-  if(n>=3&&n%2===1)ring('planet',10+n);
-  if(n>=4&&n%2===0)ring('moon',8+n);
   st.spawnT=0;
-}
-function ring(where,count){
-  const [mx,my]=moonPos(st.moonA),mvx=-Math.sin(st.moonA)*moonW*MOON.r,mvy=Math.cos(st.moonA)*moonW*MOON.r;
-  for(let i=0;i<count;i++){
-    const a=i/count*6.283+Math.random()*.3;
-    if(where==='planet'){const d=86+Math.random()*26,v=Math.sqrt(GM/d)*(1+(Math.random()-.5)*.03);
-      st.rocks.push(mkRock(Math.cos(a)*d,Math.sin(a)*d,-Math.sin(a)*v,Math.cos(a)*v,2+Math.random()*2,'rubble'))}
-    else{const d=22+Math.random()*12,v=Math.sqrt(MOON.GM/d);
-      st.rocks.push(mkRock(mx+Math.cos(a)*d,my+Math.sin(a)*d,mvx-Math.sin(a)*v,mvy+Math.cos(a)*v,2+Math.random()*2,'rubble'))}
-  }
-  flash(where==='planet'?'Trümmerring um den Planeten':'Trümmerring um den Mond');
 }
 function spawnRock(q){
   const a=Math.random()*Math.PI*2,d=SPAWN,x=Math.cos(a)*d,y=Math.sin(a)*d;
-  const sp=9+Math.random()*7+st.wave*1,ang=Math.atan2(-y,-x)+(Math.random()*2-1)*.17;
+  // Anflug mit Drehimpuls: Ziel-Periapsis rp zwischen 0 und 95. Nahe Parabelbahn gilt h ≈ √(2·GM·rp) = d·v·sin(Versatz).
+  // Etwa die Hälfte trifft den Planeten, der Rest streift ihn: dort entstehen beim Zersprengen leicht Trümmerringe.
+  const sp=9+Math.random()*7+st.wave*1,rp=Math.random()*95,off=Math.asin(Math.min(.9,Math.sqrt(2*GM*rp)/(d*sp)))*(Math.random()<.5?-1:1);
+  const ang=Math.atan2(-y,-x)+off;
   st.rocks.push(mkRock(x,y,Math.cos(ang)*sp,Math.sin(ang)*sp,q.m,q.mat));
 }
 
@@ -370,7 +374,13 @@ function breakRock(rk,ix,iy){
   const i=st.rocks.indexOf(rk);if(i<0)return;st.rocks.splice(i,1);
   if(st.lock===rk)st.lock=null;
   st.score+=Math.round(rk.m*8);
-  const n=rk.mat==='ice'?3:2,h=rk.m/n;
+  // Trümmerwolke: ein Teil der Masse wird zu Geröll, das mit Schwerpunktgeschwindigkeit plus Streuung weiterfliegt.
+  // Ob daraus ein Ring wird, entscheidet allein die Physik (gebundene Bahn, die den Planeten verfehlt).
+  const nd=Math.min(14,Math.max(3,Math.round(rk.m/4))),dm=Math.min(rk.m*.35,nd*2.2),pm=dm/nd;
+  const room=Math.max(0,90-st.rocks.filter(o=>o.mat==='rubble').length);
+  for(let k=0;k<Math.min(nd,room);k++){const a=Math.random()*6.283,v=6+Math.random()*DEBRIS_V;
+    st.rocks.push(mkRock(rk.x+Math.cos(a)*rk.r*.6,rk.y+Math.sin(a)*rk.r*.6,rk.vx+Math.cos(a)*v,rk.vy+Math.sin(a)*v,Math.max(1.2,pm),'rubble'))}
+  const n=rk.mat==='ice'?3:2,h=(rk.m-dm)/n;
   if(h>=6){ // Bruchstücke fliegen quer zum Stoß auseinander, Impuls bleibt erhalten
     const il=Math.hypot(ix,iy)||1,px=-iy/il,py=ix/il;
     const a0=Math.atan2(py,px);
@@ -564,7 +574,11 @@ function draw(){
   g.translate(W/2+sx+st.kick[0],CY+sy+st.kick[1]);g.scale(S,S);
   const cur=curShot(),ca=cur.ang;
   // Hilfslinien der Brocken: erfasstes Ziel voll (15 s), andere kurz (4 s); rot = Einschlag
-  for(const r of st.rocks){if(!r.path)continue;const k0=Math.max(0,Math.round((st.t-r.pt0)/PH_R)),P=r.path,danger=r.imp>=0,lk=r===st.lock;
+  for(const r of st.rocks){if(!r.path)continue;
+    if(r.mat==='rubble'&&r!==st.lock){ // Trümmer: keine Linien (zu unruhig), nur ein kleines X am Einschlagsort
+      if(r.imp>=0){const n=r.path.length-2,x=r.path[n],y=r.path[n+1],q=3.5/S;g.strokeStyle='#ff5a4e';g.globalAlpha=.7;g.lineWidth=1.5/S;g.beginPath();g.moveTo(x-q,y-q);g.lineTo(x+q,y+q);g.moveTo(x+q,y-q);g.lineTo(x-q,y+q);g.stroke();g.globalAlpha=1}
+      continue}
+    const k0=Math.max(0,Math.round((st.t-r.pt0)/PH_R)),P=r.path,danger=r.imp>=0,lk=r===st.lock;
     const kEnd=lk?P.length/2:Math.min(P.length/2,k0+Math.round(4/PH_R));
     g.strokeStyle=danger?'#ff5a4e':lk?'#ffb13b':'#c9b8a0';g.globalAlpha=lk?.75:danger?.45:.25;g.lineWidth=(lk?1.6:1.1)/S;g.setLineDash([3/S,4/S]);g.beginPath();
     for(let k=k0;k<kEnd;k+=2)g[k===k0?'moveTo':'lineTo'](P[2*k],P[2*k+1]);g.stroke();g.setLineDash([]);
@@ -581,6 +595,11 @@ function draw(){
     if(hit){g.globalAlpha=.6+.4*Math.abs(Math.sin(st.t*8));g.lineWidth=2.2/S;g.beginPath();g.arc(hit.x,hit.y,Math.max(hit.r+4,9/S),0,7);g.stroke()}
     if(burstAt){g.strokeStyle='#7dffb0';g.globalAlpha=.8;g.lineWidth=1.5/S;g.setLineDash([2/S,3/S]);g.beginPath();g.arc(burstAt.x,burstAt.y,45*1.2,0,7);g.stroke();g.setLineDash([])}
     g.globalAlpha=1;}
+  // Ringschimmer: jedes Trümmerstück in der Ringzone zeichnet seine Kreisbahn ganz schwach nach
+  {const [mx2,my2]=moonPos(st.moonA);g.lineWidth=3/S;g.strokeStyle='#c9b8a0';g.globalAlpha=.07;
+    for(const r of st.rocks){if(r.mat!=='rubble')continue;const d=Math.hypot(r.x,r.y),dm=Math.hypot(r.x-mx2,r.y-my2);
+      if(d<RINGZ.max){g.beginPath();g.arc(0,0,d,0,7);g.stroke()}else if(dm<RINGZ.moonMax){g.beginPath();g.arc(mx2,my2,dm,0,7);g.stroke()}}
+    g.globalAlpha=1}
   // Atmosphäre und Hilfskreis Mondbahn
   g.lineWidth=1/S;g.strokeStyle='#5fe1ff22';g.setLineDash([4/S,6/S]);
   g.beginPath();g.arc(0,0,MOON.r,0,7);g.stroke();g.setLineDash([]);

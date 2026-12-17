@@ -81,7 +81,7 @@ Inspiration für die Bedienung: das Gefühl, eine schwere Kanone bewusst zu bedi
 | Sprengkopf | 1,5 | 130 | Druckwelle (Radius 24), stark gegen Stein und Eis |
 | Zeitzünder | 1,2 | 140 | zerlegt sich nach 0,5 bis 10 s in 16 Splitter, stark gegen Ringe und Eis |
 
-**Trümmerringe.** Ab Welle 3 (ungerade) liegt ein Geröllring um den Planeten. Die Atmosphäre bremst die Stücke, sie sinken in 30 bis 90 s ab und schlagen ein. Ab Welle 4 (gerade) kreist ein Ring um den Mond, innerhalb seiner Hill-Sphäre stabil. Er blockiert Schüsse am Mond vorbei und muss geräumt werden.
+**Trümmerringe entstehen aus gesprengten Zielen.** Zerbricht ein Brocken, wird etwa ein Drittel seiner Masse zu Geröll (3 bis 14 Stücke). Die Stücke fliegen mit der Schwerpunktgeschwindigkeit plus Streuung (bis 22) weiter, der Gesamtimpuls bleibt erhalten. In der Ringzone (bis etwa 4 Planetenradien bzw. 45 um den Mond) dämpfen ständige Stöße zwischen den Trümmern die Abweichung von der Kreisbahn. Die Wolke flacht dann zu einem Ring ab. Vereinfacht wird das über eine Dämpfung zur lokalen Kreisgeschwindigkeit gerechnet, statt jeden Stoß einzeln zu simulieren. Kleine Trümmer bremst die dünne Exosphäre stärker (Bremsung ∝ Fläche/Masse), sodass Ringe über Minuten absinken. Damit Ringe möglich sind, fliegen Brocken mit Drehimpuls an (Ziel-Periapsis 0 bis 95): Etwa die Hälfte trifft, der Rest streift den Planeten. Simulation: Beim Zersprengen nahe dem Planeten bleiben rund 30 bis 40 % der Trümmer nach 30 s im Ring (Radius etwa 100 bis 150).
 
 **Strategisches Zielen**
 - Tippen erfasst ein Ziel: Material, Masse, Struktur, Einschlagszeit, volle 15-s-Bahn.
