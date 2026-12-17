@@ -27,7 +27,18 @@ Arbeitstitel. Ein Mobile-Spiel, in dem du deinen Heimatplaneten mit einer Planet
 - **Zielen durch Ziehen** wie bei einer Schleuder: Die Gegenrichtung des Zugs gibt den Winkel vor, die Länge das Tempo. Beim Ziehen läuft die Zeit in Zeitlupe.
 - Das Ziel bleibt nach dem Loslassen stehen. Geschossen wird nur mit dem **Feuer**-Button, also kann man mehrmals mit derselben Einstellung feuern.
 - Die Flugbahnvorschau zeigt live die gekrümmte Bahn. Unten stehen Winkel, Tempo, Bahnbereich (fällt zurück, Orbit, Flucht) und Energiekosten.
-- Angreifer außerhalb des Bildes werden als Pfeile am Rand angezeigt (rot = schwer).
+- Angreifer außerhalb des Bildes zeigen Pfeile am Rand mit Ankunftszeit und Abstand (rot = schwer, lila ↩ = Rückkehrer).
+- Dynamischer Zoom: Die Kamera fährt bis 1,5× raus, wenn schwere Brocken, Rückkehrer oder bald ankommende Ziele knapp außerhalb sind.
+
+## Ziele außerhalb des Bildes
+
+- **Fluchtgeschwindigkeit** (Bahnenergie > 0) beim Verlassen des Bildes: abgewehrt, mit kurzem Hinweis am Rand.
+- **Gebundene Bahn:** Die Periapsis rp = h²/(GM·(1+e)) entscheidet. Liegt sie sicher über dem Planeten, zählt der Brocken als „sichere Umlaufbahn“. Sonst kehrt er als Gefahr zurück und bleibt als ↩-Pfeil sichtbar.
+
+## Menüs
+
+- Hauptmenü mit Spielen, Anleitung und Einstellungen (Ton, Vibration, Spieltempo Ruhig/Normal/Schnell), Rekord.
+- Pause-Taste im Spiel (Weiter, Neu starten, Hauptmenü). Das Spiel pausiert automatisch, wenn die App in den Hintergrund geht.
 
 ## Progression
 
