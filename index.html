@@ -87,7 +87,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const hot=window.claude?.hot;
 let W,H,DPR,S; // S = Pixel pro Welteinheit
-const VIEW=175, SPAWN=430; // sichtbarer Weltradius / Startabstand der Angreifer
+const VIEW=250, SPAWN=560, SPEED=0.7; // SPEED: Spieltempo (1 = Echtzeit) // sichtbarer Weltradius / Startabstand der Angreifer
 let CY;
 function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
   const top=40,bot=$('pan').offsetHeight||170,ah=H-top-bot;CY=top+ah/2;S=Math.min(W,ah)/2/VIEW;}
@@ -96,7 +96,7 @@ addEventListener('resize',resize);resize();
 // --- Physik-Konstanten ---
 const R=40, GM=144000;               // Planet: v_orbit(Oberfläche)=60, v_flucht≈85
 const vOrb=Math.sqrt(GM/R), vEsc=Math.sqrt(2*GM/R);
-const MOON={r:150,R:11,GM:12000};
+const MOON={r:215,R:12,GM:14000};
 const moonW=Math.sqrt(GM/MOON.r)/MOON.r;
 const K=0.0022;                       // Energie pro (m·v²)
 const DT=1/120;
@@ -134,7 +134,7 @@ function startWave(){
 function spawnRock(m){
   const a=Math.random()*Math.PI*2,d=SPAWN;
   const x=Math.cos(a)*d,y=Math.sin(a)*d;
-  const sp=16+Math.random()*12+st.wave*1.2;
+  const sp=10+Math.random()*8+st.wave*1.2;
   const off=(Math.random()*2-1)*0.18; // leicht schräg anfliegen
   const ang=Math.atan2(-y,-x)+off;
   const rad=Math.cbrt(m)*5.2;
@@ -328,7 +328,7 @@ function draw(){
 }
 
 let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(st.run)update(dt);else st.t+=dt*.3;draw();requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(st.run)update(dt*SPEED);else st.t+=dt*.3;draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 hot?.snapshot?.(()=>({best}));
 }
