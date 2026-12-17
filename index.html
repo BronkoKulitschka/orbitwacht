@@ -113,7 +113,7 @@ ul{text-align:left;margin:0 0 14px;padding-left:20px;font-size:15px}li{margin:4p
     <li>Zersprengte Brocken hinterlassen <b>Trümmer</b>. Entstehen sie nahe am Planeten oder am Mond auf einer gebundenen Bahn, fangen sie sich gegenseitig ein und bilden einen <b>Ring</b>. Er blockiert Schüsse, sinkt langsam ab und muss geräumt werden. Am besten mit dem Zeitzünder.</li>
     <li>Energie kostet <b>½·m·v²</b>. Schwere Geschosse und hohes Tempo sind teuer.</li>
     <li>Jeder Treffer überträgt Impuls und beschädigt die Struktur. Ist sie zerstört, zerbricht der Brocken.</li>
-    <li>Fliegt ein Brocken mit Fluchtgeschwindigkeit aus dem Bild oder auf eine sichere Umlaufbahn, ist er abgewehrt. Sonst kommt er zurück (↩).</li>
+    <li>Ein Brocken gilt als abgewehrt, wenn er das Bild mit Fluchtgeschwindigkeit oder auf einer sicheren Umlaufbahn verlässt, weiter als der Startkreis hinausfliegt oder erst in mehr als 12 s zurückkäme. Sonst kehrt er zurück (↩). Trümmer außerhalb der Ringzonen verschwinden. Ringe bleiben über das Wellenende hinaus bestehen.</li>
   </ul>
   <h3>Was wirkt wogegen</h3>
   <div class="mat" id="mtab"></div>
@@ -452,9 +452,15 @@ function update(dt){
         if(dmg>3){st.shake=.5;st.hurt=1;SFX.impact()}else{SFX.deflect();st.hurt=Math.max(st.hurt,.3)}continue}
       if(Math.hypot(r.x-mx,r.y-my)<MOON.R+r.r*.6){boom(r.x,r.y,16,'#ccc',40);st.rocks.splice(i,1);if(st.lock===r)st.lock=null;st.score+=5;continue}
       const out=(r.x*r.vx+r.y*r.vy)>0;
-      if(out&&!onScreen(r.x,r.y,r.r*S)){
+      // Trümmer außerhalb des Bildes: still entfernen, sie würden die Welle nur aufhalten
+      // Trümmer außerhalb der Ringzonen (Planet bzw. Mond): still entfernen, sie würden die Welle nur aufhalten
+      if(r.mat==='rubble'&&d>RINGZ.max*1.3&&Math.hypot(r.x-mx,r.y-my)>RINGZ.moonMax*1.5){st.rocks.splice(i,1);if(st.lock===r)st.lock=null;st.score+=2;continue}
+      if(out&&(!onScreen(r.x,r.y,r.r*S)||d>VIEW*1.25)){
         const e=.5*(r.vx*r.vx+r.vy*r.vy)-GM/d; // spezifische Bahnenergie
-        if(e>0||d>SPAWN*3){
+        // Abgewehrt: Fluchtbahn, weiter draußen als der Startkreis, oder Rückkehr erst in mehr als 12 s
+        // Apoapsis ra = a(1+e): fliegt er weiter hinaus als der Startkreis, käme er zu spät zurück
+        const hh=r.x*r.vy-r.y*r.vx,ecc=Math.hypot((r.vy*hh)/GM-r.x/d,(-r.vx*hh)/GM-r.y/d),ra=e<0?(-GM/(2*e))*(1+ecc):Infinity;
+        if(e>0||ra>SPAWN*1.05||(r.eta!=null&&r.eta>12)){
           st.rocks.splice(i,1);if(st.lock===r)st.lock=null;const pts=Math.round(r.m*6);st.score+=pts;
           const [bx,by]=edgePos(r.x,r.y);st.pops.push({x:bx,y:by,t:1.4,txt:'Abgewehrt +'+pts});SFX.away();continue}
         // gebunden: Periapsis rp = h²/(GM(1+e)) entscheidet, ob er den Planeten je trifft
@@ -479,7 +485,7 @@ function update(dt){
       if(onScreen(b.x,b.y)){r.eta=t;break}}
   }
   if(st.hull<=0){gameOver();return}
-  if(!st.queue.length&&!st.rocks.length)waveDone();
+  if(!st.queue.length&&!st.rocks.some(r=>r.mat!=='rubble'))waveDone(); // Trümmerringe bleiben in die nächste Welle bestehen
 }
 
 // ================= Progression =================

@@ -1,6 +1,6 @@
 // Service Worker: macht Orbitwacht offline spielbar und installierbar.
 // Bei jeder Änderung am Spiel VERSION erhöhen, damit Geräte die neue Fassung laden.
-const VERSION = 'orbitwacht-v2';
+const VERSION = 'orbitwacht-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
