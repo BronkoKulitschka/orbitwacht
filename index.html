@@ -157,9 +157,28 @@ function accel(x,y,ma){
   const [mx,my]=moonPos(ma);const dx=x-mx,dy=y-my;d2=dx*dx+dy*dy;d=Math.sqrt(d2);f=MOON.GM/(d2*d);
   return[ax-dx*f,ay-dy*f];
 }
-function step(b,ma){ // semi-implizites Euler
-  const[ax,ay]=accel(b.x,b.y,ma);b.vx+=ax*DT;b.vy+=ay*DT;b.x+=b.vx*DT;b.y+=b.vy*DT;
+function step(b,ma,ex=0,ey=0,h=DT){ // semi-implizites Euler; ex/ey: Zusatzbeschleunigung durch Brocken
+  const[ax,ay]=accel(b.x,b.y,ma);b.vx+=(ax+ex)*h;b.vy+=(ay+ey)*h;b.x+=b.vx*h;b.y+=b.vy*h;
 }
+// Gravitation der Brocken selbst: GM = m·RG, geglättet mit dem Brockenradius (keine Singularität)
+const RG=150;
+function rockAcc(x,y,list,self){let ax=0,ay=0;
+  for(const o of list){if(o===self||o.dead||o.m<6)continue; /* nur mittlere und schwere Brocken ziehen spürbar */const dx=x-o.x,dy=y-o.y,d2=dx*dx+dy*dy+o.r*o.r,f=o.m*RG/(d2*Math.sqrt(d2));ax-=dx*f;ay-=dy*f}
+  return[ax,ay]}
+// Bahnvorschau aller Brocken (inkl. Mond und gegenseitiger Anziehung), alle 0,25 s neu
+const PH_R=1/30,PN_R=Math.round(15/PH_R); // 15 s Vorschau
+function predictRocks(){
+  const B=st.rocks.map(r=>({x:r.x,y:r.y,vx:r.vx,vy:r.vy,m:r.m,r:r.r,dead:false,path:[],imp:-1}));let ma=st.moonA;const src=B.filter(b=>b.m>=6);let acc;
+  for(let i=0;i<PN_R;i++){ma+=moonW*PH_R;
+    if(i%3===0)acc=B.map(b=>b.dead?null:rockAcc(b.x,b.y,src,b)); // Brocken-Anziehung ändert sich langsam: alle 0,1 s
+    B.forEach((b,j)=>{if(b.dead)return;step(b,ma,acc[j][0],acc[j][1],PH_R);b.path.push(b.x,b.y);
+      if(Math.hypot(b.x,b.y)<R+b.r*.6){b.dead=true;b.imp=i}})}
+  st.rocks.forEach((r,j)=>{r.path=B[j].path;r.imp=B[j].imp;r.pt0=st.t});
+  st.rpT=.25;
+}
+// Position eines Brockens tau Sekunden in der Zukunft (aus der Vorschau)
+function rockAt(r,tau){if(!r.path)return null;const k=Math.round((st.t-r.pt0+tau)/PH_R)-1;
+  if(k<0)return[r.x,r.y];if(2*k+1>=r.path.length)return null;return[r.path[2*k],r.path[2*k+1]]}
 
 // --- Wellen ---
 function startWave(){
@@ -247,6 +266,7 @@ function hitRock(rk,sh){
   const M=rk.m+sh.m;
   const nvx=(rk.m*rk.vx+sh.m*sh.vx)/M,nvy=(rk.m*rk.vy+sh.m*sh.vy)/M;
   boom(sh.x,sh.y,8,'#ffd27a',30);
+  st.rpT=0; // Bahnen nach Treffer sofort neu berechnen
   if(J>rk.m*13){ // Bruchschwelle skaliert mit Masse
     const i=st.rocks.indexOf(rk);st.rocks.splice(i,1);
     st.score+=Math.round(rk.m*10);
@@ -287,12 +307,14 @@ function update(dt){
   st.acc=Math.min((st.acc||0)+dt,DT*16);
   for(;st.acc>=DT;st.acc-=DT){
     st.moonA+=moonW*DT;const [mx,my]=moonPos(st.moonA);
-    for(const s of st.shots){step(s,st.moonA);s.life-=DT;
+    const heavy=st.rocks.filter(r=>r.m>=6);
+    for(const s of st.shots){const[ex,ey]=rockAcc(s.x,s.y,heavy,null);step(s,st.moonA,ex,ey);s.life-=DT;
       const d=Math.hypot(s.x,s.y);if(d<R-1)s.life=-1;
       if(Math.hypot(s.x-mx,s.y-my)<MOON.R)s.life=-1,boom(s.x,s.y,5,'#aab',20);
       if(d>SPAWN*2)s.life=-1;
     }
-    for(const r of st.rocks){step(r,st.moonA);r.rot+=r.spin*DT;if(r.hit>0)r.hit-=DT}
+    {const acc=st.rocks.map(r=>rockAcc(r.x,r.y,heavy,r)); // erst alle Kräfte, dann bewegen (symmetrisch)
+      st.rocks.forEach((r,j)=>{step(r,st.moonA,acc[j][0],acc[j][1]);r.rot+=r.spin*DT;if(r.hit>0)r.hit-=DT})}
     // Granate trifft Brocken
     for(const s of st.shots){if(s.life<=0)continue;
       for(const r of st.rocks){if(Math.hypot(s.x-r.x,s.y-r.y)<r.r+2){hitRock(r,s);s.life=-1;break}}}
@@ -321,11 +343,12 @@ function update(dt){
   for(const p of st.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}
   st.parts=st.parts.filter(p=>p.l>0);
   if(st.shake>0)st.shake-=dt;
+  st.rpT=(st.rpT||0)-dt;if(st.rpT<=0||st.rocks.some(r=>!r.path))predictRocks();
   // Ankunftszeit für Brocken außerhalb des Bildes (Vorausrechnung nur mit Planetengravitation)
-  for(const r of st.rocks){r.etaT=(r.etaT||0)-dt;if(r.etaT>0)continue;r.etaT=.4;
+  for(const r of st.rocks){r.etaT=(r.etaT||0)-dt;if(r.etaT>0)continue;r.etaT=.4+Math.random()*.2; // zufällig versetzt, damit nicht alle im selben Frame rechnen
     if(onScreen(r.x,r.y)){r.eta=0;continue}
-    const b={x:r.x,y:r.y,vx:r.vx,vy:r.vy},h=.05;let t=0;r.eta=null;
-    while(t<60){const d2=b.x*b.x+b.y*b.y,f=GM/(d2*Math.sqrt(d2));b.vx-=b.x*f*h;b.vy-=b.y*f*h;b.x+=b.vx*h;b.y+=b.vy*h;t+=h;
+    const b={x:r.x,y:r.y,vx:r.vx,vy:r.vy},h=.08;let t=0;r.eta=null;
+    while(t<45){const d2=b.x*b.x+b.y*b.y,f=GM/(d2*Math.sqrt(d2));b.vx-=b.x*f*h;b.vy-=b.y*f*h;b.x+=b.vx*h;b.y+=b.vy*h;t+=h;
       if(onScreen(b.x,b.y)){r.eta=t;break}}
   }
   if(st.hull<=0){gameOver();return}
@@ -381,12 +404,17 @@ syncOpts();toMenu();
 function edgePos(x,y){const px=W/2+x*S,py=CY+y*S;return[Math.max(16,Math.min(W-16,px)),Math.max(56,Math.min(H-PH-16,py))]}
 
 // --- Zeichnen ---
+let PC=null; // Zwischenspeicher der Schussvorschau (alle 0,1 s oder bei neuem Ziel neu)
 function predict(s){
-  const b={x:s.x,y:s.y,vx:s.vx,vy:s.vy};let ma=st.moonA;const pts=[];const [_,__]=[0,0];
-  const steps=Math.round(st.up.pred/DT);
-  for(let i=0;i<steps;i++){ma+=moonW*DT;step(b,ma);if(i%30===0)pts.push(b.x,b.y);
-    if(Math.hypot(b.x,b.y)<R)break;const [mx,my]=moonPos(ma);if(Math.hypot(b.x-mx,b.y-my)<MOON.R)break}
-  return pts;
+  const b={x:s.x,y:s.y,vx:s.vx,vy:s.vy};let ma=st.moonA;const pts=[];let hit=null;
+  const steps=Math.round(st.up.pred/DT),fut=st.rocks.map(r=>({m:r.m,r:r.r,x:r.x,y:r.y,dead:false,src:r})),futH=fut.filter(f=>f.m>=6);
+  for(let i=0;i<steps;i++){ma+=moonW*DT;const tau=(i+1)*DT;
+    if(i%4===0)for(const f of fut){const p=rockAt(f.src,tau);if(p){f.x=p[0];f.y=p[1]}else f.dead=true}
+    const[ex,ey]=rockAcc(b.x,b.y,futH,null);step(b,ma,ex,ey);
+    if(i%30===0)pts.push(b.x,b.y,(i%120===0)?1:0); // Punkt alle 0,25 s, groß jede volle Sekunde
+    if(Math.hypot(b.x,b.y)<R)break;const [mx,my]=moonPos(ma);if(Math.hypot(b.x-mx,b.y-my)<MOON.R)break;
+    if(i%2===0){const f=fut.find(f=>!f.dead&&Math.hypot(b.x-f.x,b.y-f.y)<f.r+2);if(f){hit={x:b.x,y:b.y,r:f.r};break}}}
+  return{pts,hit};
 }
 function draw(){
   const g=cx;g.setTransform(DPR,0,0,DPR,0,0);
@@ -397,8 +425,19 @@ function draw(){
   g.translate(W/2+sx+st.kick[0],CY+sy+st.kick[1]);g.scale(S,S);
   const cur=curShot(),ca=cur.ang;
   // Zielvorschau: unter allen Objekten, locker gepunktet, beim Ziehen heller
-  {const pts=predict(cur),base=st.drag?.85:.4;g.fillStyle=cur.cost>st.en?'#ff5a4e':'#5fe1ff';
-    for(let i=0;i<pts.length;i+=2){g.globalAlpha=base*(1-i/pts.length*.85);g.beginPath();g.arc(pts[i],pts[i+1],1.4/S,0,7);g.fill()}
+  // Hilfslinien der Brocken: wohin sie fliegen, mit Sekundenmarken; rot = Einschlag auf dem Planeten
+  for(const r of st.rocks){if(!r.path)continue;const k0=Math.max(0,Math.round((st.t-r.pt0)/PH_R)),P=r.path,danger=r.imp>=0;
+    g.strokeStyle=danger?'#ff5a4e':'#c9b8a0';g.globalAlpha=danger?.5:.28;g.lineWidth=1.2/S;g.setLineDash([3/S,4/S]);g.beginPath();
+    for(let k=k0;2*k+1<P.length;k+=2)g[k===k0?'moveTo':'lineTo'](P[2*k],P[2*k+1]);g.stroke();g.setLineDash([]);
+    g.fillStyle=g.strokeStyle;g.globalAlpha=danger?.8:.5;
+    for(let sec=1;sec<=15;sec++){const k=Math.round((st.t-r.pt0+sec)/PH_R)-1;if(2*k+1>=P.length)break;g.beginPath();g.arc(P[2*k],P[2*k+1],2.2/S,0,7);g.fill()}
+    if(danger){const n=P.length-2,x=P[n],y=P[n+1],q=6/S;g.globalAlpha=.9;g.lineWidth=2/S;g.beginPath();g.moveTo(x-q,y-q);g.lineTo(x+q,y+q);g.moveTo(x+q,y-q);g.lineTo(x-q,y+q);g.stroke()}
+    g.globalAlpha=1}
+  // Schussvorschau: unter allen Objekten, Punkte alle 0,25 s, große jede Sekunde; Ring = vorhergesagter Treffer
+  if(!PC||PC.a!==aim.a||PC.v!==aim.v||PC.m!==cur.m||Math.abs(st.t-PC.t)>.1||PC.n!==st.rocks.length)PC=Object.assign(predict(cur),{a:aim.a,v:aim.v,m:cur.m,t:st.t,n:st.rocks.length});
+  {const {pts,hit}=PC,base=st.drag?.85:.45;g.fillStyle=g.strokeStyle=cur.cost>st.en?'#ff5a4e':'#5fe1ff';
+    for(let i=0;i<pts.length;i+=3){g.globalAlpha=base*(1-i/pts.length*.7);g.beginPath();g.arc(pts[i],pts[i+1],(pts[i+2]?2.6:1.3)/S,0,7);g.fill()}
+    if(hit){g.globalAlpha=.6+.4*Math.abs(Math.sin(st.t*8));g.lineWidth=2.2/S;g.beginPath();g.arc(hit.x,hit.y,Math.max(hit.r+4,9/S),0,7);g.stroke()}
     g.globalAlpha=1;}
   // Orbit-Hilfslinien
   g.lineWidth=1/S;g.strokeStyle='#5fe1ff22';g.setLineDash([4/S,6/S]);
@@ -425,8 +464,6 @@ function draw(){
     g.fillStyle=r.hit>0?'#ffe1a8':(r.m>=15?'#8a6f5a':r.m>=6?'#a48a72':'#c2ab92');
     g.beginPath();r.pts.forEach((p,i)=>{const a=i/r.pts.length*6.283;g[i?'lineTo':'moveTo'](Math.cos(a)*r.r*p,Math.sin(a)*r.r*p)});g.closePath();g.fill();
     g.strokeStyle='#00000055';g.lineWidth=1.2/S;g.stroke();g.restore();
-    // Geschwindigkeitspfeil
-    g.strokeStyle='#ff5a4e88';g.lineWidth=1.5/S;g.beginPath();g.moveTo(r.x,r.y);g.lineTo(r.x+r.vx*.6,r.y+r.vy*.6);g.stroke();
   }
   // Granaten
   for(const s of st.shots){
