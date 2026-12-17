@@ -17,7 +17,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .bar i{position:absolute;inset:0 auto 0 0;border-radius:5px}
 #hull i{background:var(--red)}#en i{background:var(--cy)}
 .lbl{white-space:nowrap}
-#info{position:fixed;left:0;right:0;bottom:0;padding:0 12px max(10px,env(safe-area-inset-bottom));text-align:center;font-size:13px;opacity:.75;pointer-events:none}
+#pan{position:fixed;left:0;right:0;bottom:0;padding:10px 12px max(12px,env(safe-area-inset-bottom));background:#0b1022ee;border-top:1px solid #ffffff1c;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+.row{display:grid;grid-template-columns:4.6em 44px minmax(0,1fr) 44px;gap:6px;align-items:center;font-size:14px}
+.row button{min-height:40px;padding:0;font-size:20px;background:#1a2244;color:var(--ink);border-radius:10px}
+input[type=range]{width:100%;height:40px;accent-color:var(--acc);margin:0}
+#fire{grid-row:1/2;grid-column:2;min-height:96px;min-width:96px;border-radius:50%;font-size:18px}
+#fire:disabled{background:#4a3a22;color:#a99}
+#rd{grid-column:1/3;font-size:13px;opacity:.85;text-align:center}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#05070fcc;backdrop-filter:blur(3px)}
 .ov[hidden]{display:none}
 .card{max-width:440px;width:100%;text-align:center}
@@ -41,13 +47,20 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
   <div class="bar" id="en" title="Energie"><i></i></div>
   <span class="lbl" id="sc">0</span>
 </div>
-<div id="info">Ziehen und loslassen zum Schießen · rot: Hülle · blau: Energie</div>
+<div id="pan">
+  <div>
+    <div class="row"><label for="ang">Winkel</label><button id="am" aria-label="Winkel kleiner">−</button><input id="ang" type="range" min="0" max="359" step="1" value="0"><button id="ap" aria-label="Winkel größer">+</button></div>
+    <div class="row"><label for="spd">Tempo</label><button id="sm" aria-label="Tempo kleiner">−</button><input id="spd" type="range" min="20" max="150" step="1" value="70"><button id="sp" aria-label="Tempo größer">+</button></div>
+  </div>
+  <button id="fire">Feuer</button>
+  <div id="rd"></div>
+</div>
 
 <div class="ov" id="start"><div class="card">
   <h1>Orbitwacht</h1>
   <p>Verteidige deinen Planeten. Deine Granaten fliegen nicht geradeaus: Planet und Mond ziehen an ihnen.</p>
   <ul>
-    <li><b>Ziehen und loslassen</b> wie eine Schleuder. Je länger der Zug, desto schneller der Schuss.</li>
+    <li>Stelle <b>Winkel</b> und <b>Tempo</b> mit den Reglern ein, dann <b>Feuer</b>. Die gepunktete Linie zeigt die Bahn.</li>
     <li>Zu langsam fällt zurück, ab <b>Orbitgeschwindigkeit</b> kreist die Granate und bleibt als Mine im All.</li>
     <li>Energie kostet <b>½·m·v²</b>: doppelte Geschwindigkeit, vierfache Energie.</li>
     <li>Große Brocken zerbrechen nicht. <b>Lenke sie mit Impuls ab</b>, früh und quer zur Flugbahn.</li>
@@ -74,14 +87,16 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const hot=window.claude?.hot;
 let W,H,DPR,S; // S = Pixel pro Welteinheit
-const VIEW=560; // sichtbarer Weltradius (kürzere Achse)
-function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;S=Math.min(W,H)/2/VIEW*1.0;if(W>H)S=H/2/(VIEW*0.92);}
+const VIEW=175, SPAWN=430; // sichtbarer Weltradius / Startabstand der Angreifer
+let CY;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
+  const top=40,bot=$('pan').offsetHeight||170,ah=H-top-bot;CY=top+ah/2;S=Math.min(W,ah)/2/VIEW;}
 addEventListener('resize',resize);resize();
 
 // --- Physik-Konstanten ---
 const R=40, GM=144000;               // Planet: v_orbit(Oberfläche)=60, v_flucht≈85
 const vOrb=Math.sqrt(GM/R), vEsc=Math.sqrt(2*GM/R);
-const MOON={r:265,R:13,GM:16000};
+const MOON={r:150,R:11,GM:12000};
 const moonW=Math.sqrt(GM/MOON.r)/MOON.r;
 const K=0.0022;                       // Energie pro (m·v²)
 const DT=1/120;
@@ -91,8 +106,8 @@ try{best=+localStorage.getItem('orbitwacht-best')||0}catch(e){}
 for(let i=0;i<220;i++)stars.push([Math.random()*2-1,Math.random()*2-1,Math.random()*1.4+.2,Math.random()]);
 
 function fresh(){return{t:0,wave:0,score:0,hull:100,en:100,
-  up:{cap:100,regen:9,mass:1,pred:2.2,shield:0},
-  shots:[],rocks:[],parts:[],queue:[],spawnT:0,moonA:0,run:false,drag:null}}
+  up:{cap:100,regen:9,mass:1,pred:3,shield:0},
+  shots:[],rocks:[],parts:[],queue:[],spawnT:0,moonA:0,run:false}}
 st=fresh();
 
 function moonPos(a){return[Math.cos(a)*MOON.r,Math.sin(a)*MOON.r]}
@@ -117,7 +132,7 @@ function startWave(){
   st.spawnT=0;
 }
 function spawnRock(m){
-  const a=Math.random()*Math.PI*2,d=VIEW*1.05;
+  const a=Math.random()*Math.PI*2,d=SPAWN;
   const x=Math.cos(a)*d,y=Math.sin(a)*d;
   const sp=16+Math.random()*12+st.wave*1.2;
   const off=(Math.random()*2-1)*0.18; // leicht schräg anfliegen
@@ -127,25 +142,27 @@ function spawnRock(m){
   st.rocks.push({x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,m,r:rad,pts,rot:Math.random()*6,spin:(Math.random()-.5)*1.5,hit:0});
 }
 
-// --- Eingabe (Schleuder) ---
-const toWorld=(px,py)=>[(px-W/2)/S,(py-H/2)/S];
-function shotFromDrag(d){
-  const dx=(d.x0-d.x1)/S,dy=(d.y0-d.y1)/S; // zurückziehen = in Gegenrichtung schießen
-  const len=Math.hypot(dx,dy);if(len<4)return null;
-  const v=Math.min(150,len*0.9);const ux=dx/len,uy=dy/len;
-  const m=st.up.mass;
-  return{x:ux*(R+3),y:uy*(R+3),vx:ux*v,vy:uy*v,v,m,cost:K*m*v*v,ang:Math.atan2(uy,ux)};
+// --- Eingabe (Regler) ---
+const ang=$('ang'),spd=$('spd');
+function curShot(){
+  const a=(+ang.value-90)*Math.PI/180,v=+spd.value,ux=Math.cos(a),uy=Math.sin(a),m=st.up.mass;
+  return{x:ux*(R+3),y:uy*(R+3),vx:ux*v,vy:uy*v,v,m,cost:K*m*v*v,ang:a};
 }
-cv.addEventListener('pointerdown',e=>{if(!st.run)return;cv.setPointerCapture(e.pointerId);st.drag={x0:e.clientX,y0:e.clientY,x1:e.clientX,y1:e.clientY,id:e.pointerId}});
-cv.addEventListener('pointermove',e=>{if(st.drag&&e.pointerId===st.drag.id){st.drag.x1=e.clientX;st.drag.y1=e.clientY}});
-const release=e=>{
-  const d=st.drag;if(!d||e.pointerId!==d.id)return;st.drag=null;
-  const s=shotFromDrag(d);if(!s)return;
+function nudge(el,d){let v=+el.value+d;if(el===ang)v=(v+360)%360;el.value=Math.max(+el.min,Math.min(+el.max,v));save()}
+for(const [b,el,d] of [['am',ang,-1],['ap',ang,1],['sm',spd,-1],['sp',spd,1]]){
+  const btn=$(b);let iv,to;
+  const stop=()=>{clearTimeout(to);clearInterval(iv)};
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();nudge(el,d);to=setTimeout(()=>iv=setInterval(()=>nudge(el,d),60),350)});
+  for(const x of['pointerup','pointerleave','pointercancel'])btn.addEventListener(x,stop);
+}
+ang.oninput=spd.oninput=save;
+function save(){try{localStorage.setItem('orbitwacht-ctl',ang.value+','+spd.value)}catch(e){}}
+try{const c=(localStorage.getItem('orbitwacht-ctl')||'').split(',');if(c.length==2){ang.value=c[0];spd.value=c[1]}}catch(e){}
+$('fire').onclick=()=>{
+  if(!st.run)return;const s=curShot();
   if(s.cost>st.en){flash('Zu wenig Energie');return}
   st.en-=s.cost;st.shots.push({x:s.x,y:s.y,vx:s.vx,vy:s.vy,m:s.m,life:22,trail:[]});
-  st.cannon=s.ang;
 };
-cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',e=>{st.drag=null});
 
 let msg='',msgT=0;function flash(t){msg=t;msgT=1.6}
 
@@ -175,10 +192,9 @@ function hitRock(rk,sh){
 
 // --- Update ---
 function update(dt){
-  const ts=st.drag?0.35:1; // Zeitlupe beim Zielen
-  dt*=ts;st.t+=dt;
+  st.t+=dt;
   st.en=Math.min(st.up.cap,st.en+st.up.regen*dt);
-  if(msgT>0)msgT-=dt/ts;
+  if(msgT>0)msgT-=dt;
   // Spawns
   st.spawnT+=dt;
   for(let i=st.queue.length-1;i>=0;i--)if(st.queue[i].delay<=st.spawnT){spawnRock(st.queue[i].m);st.queue.splice(i,1)}
@@ -188,7 +204,7 @@ function update(dt){
     for(const s of st.shots){step(s,st.moonA);s.life-=DT;
       const d=Math.hypot(s.x,s.y);if(d<R-1)s.life=-1;
       if(Math.hypot(s.x-mx,s.y-my)<MOON.R)s.life=-1,boom(s.x,s.y,5,'#aab',20);
-      if(d>VIEW*2.2)s.life=-1;
+      if(d>SPAWN*2)s.life=-1;
     }
     for(const r of st.rocks){step(r,st.moonA);r.rot+=r.spin*DT;if(r.hit>0)r.hit-=DT}
     // Granate trifft Brocken
@@ -200,9 +216,9 @@ function update(dt){
         const v2=r.vx*r.vx+r.vy*r.vy;let dmg=.5*r.m*v2/1500*(1-st.up.shield);
         st.hull-=dmg;boom(r.x,r.y,26,'#ff7b4e',60);flash('Einschlag −'+Math.round(dmg));st.rocks.splice(i,1);st.shake=.4;continue}
       if(Math.hypot(r.x-mx,r.y-my)<MOON.R+r.r*.6){boom(r.x,r.y,16,'#ccc',40);st.rocks.splice(i,1);st.score+=5;continue}
-      if(d>VIEW*1.6&&(r.x*r.vx+r.y*r.vy)>0){ // flieht nach außen
+      if(d>SPAWN*1.3&&(r.x*r.vx+r.y*r.vy)>0){ // flieht nach außen
         const e=.5*(r.vx*r.vx+r.vy*r.vy)-GM/d;
-        if(e>0||d>VIEW*2.2){st.rocks.splice(i,1);st.score+=Math.round(r.m*6);flash('Abgewehrt +'+Math.round(r.m*6))}}
+        if(e>0||d>SPAWN*2){st.rocks.splice(i,1);st.score+=Math.round(r.m*6);flash('Abgewehrt +'+Math.round(r.m*6))}}
     }
   }
   for(const s of st.shots){s.trail.push(s.x,s.y);if(s.trail.length>60)s.trail.splice(0,2)}
@@ -223,7 +239,7 @@ const UPS=[
   {n:'Reparatur',d:'Hülle +35',f:(u)=>{st.hull=Math.min(100,st.hull+35)}},
 ];
 function waveDone(){
-  st.run=false;st.drag=null;
+  st.run=false;
   const pick=UPS.slice().sort(()=>Math.random()-.5).slice(0,3);
   $('upt').textContent='Welle '+st.wave+' geschafft';
   $('upl').innerHTML=pick.map((u,i)=>`<button data-i="${UPS.indexOf(u)}"><b>${u.n}</b>${u.d}</button>`).join('');
@@ -255,7 +271,7 @@ function draw(){
   for(const s of stars){g.globalAlpha=.35+.5*Math.abs(Math.sin(st.t*.5+s[3]*9));g.fillStyle='#cfd8ff';g.fillRect((s[0]*.5+.5)*W,(s[1]*.5+.5)*H,s[2],s[2])}
   g.globalAlpha=1;
   let sx=0,sy=0;if(st.shake>0){sx=(Math.random()-.5)*10*st.shake;sy=(Math.random()-.5)*10*st.shake}
-  g.translate(W/2+sx,H/2+sy);g.scale(S,S);
+  g.translate(W/2+sx,CY+sy);g.scale(S,S);
   // Orbit-Hilfslinien
   g.lineWidth=1/S;g.strokeStyle='#5fe1ff22';g.setLineDash([4/S,6/S]);
   g.beginPath();g.arc(0,0,MOON.r,0,7);g.stroke();g.setLineDash([]);
@@ -272,7 +288,7 @@ function draw(){
   for(const [a,b,c] of [[-14,-10,13],[12,8,11],[-6,18,7],[20,-18,6]]){g.beginPath();g.ellipse(a,b,c,c*.6,.5,0,7);g.fill()}
   g.restore();
   // Kanone
-  const ca=st.drag?(shotFromDrag(st.drag)?.ang??st.cannon??-1.57):(st.cannon??-1.57);
+  const cur=curShot(),ca=cur.ang;
   g.save();g.rotate(ca);g.fillStyle='#ffb13b';g.fillRect(R-3,-3,12,6);g.beginPath();g.arc(R-1,0,6,0,7);g.fill();g.restore();
   // Brocken
   for(const r of st.rocks){
@@ -292,23 +308,19 @@ function draw(){
   for(const p of st.parts){g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.col;g.fillRect(p.x-1.2,p.y-1.2,2.4,2.4)}
   g.globalAlpha=1;
   // Zielvorschau
-  let v=null,cost=0;
-  if(st.drag){const s=shotFromDrag(st.drag);if(s){
-    v=s.v;cost=s.cost;const pts=predict(s);
-    g.fillStyle=s.cost>st.en?'#ff5a4e':'#5fe1ff';
-    for(let i=0;i<pts.length;i+=2){g.globalAlpha=1-i/pts.length*.8;g.beginPath();g.arc(pts[i],pts[i+1],1.6,0,7);g.fill()}
-    g.globalAlpha=1;
-  }}
+  {const pts=predict(cur);g.fillStyle=cur.cost>st.en?'#ff5a4e':'#5fe1ff';
+    for(let i=0;i<pts.length;i+=2){g.globalAlpha=1-i/pts.length*.8;g.beginPath();g.arc(pts[i],pts[i+1],2.4/S,0,7);g.fill()}
+    g.globalAlpha=1;}
   g.setTransform(DPR,0,0,DPR,0,0);
-  // Schleuder-Linie + Werte
-  if(st.drag){const d=st.drag;g.strokeStyle='#ffffff55';g.lineWidth=2;g.beginPath();g.moveTo(d.x0,d.y0);g.lineTo(d.x1,d.y1);g.stroke();
-    g.fillStyle='#fff';g.beginPath();g.arc(d.x0,d.y0,5,0,7);g.fill();
-    if(v){const lab=v<vOrb?'fällt zurück':v<vEsc?'Orbit':'Fluchtgeschw.';
-      g.font='600 15px "Chakra Petch",sans-serif';g.textAlign='center';
-      const ty=d.y1-28;g.fillStyle=cost>st.en?'#ff5a4e':'#e8ecff';
-      g.fillText('v '+v.toFixed(0)+' · '+lab+' · E '+cost.toFixed(0),Math.min(W-110,Math.max(110,d.x1)),Math.max(60,ty));}
-  }
-  if(msgT>0){g.globalAlpha=Math.min(1,msgT);g.font='700 18px "Chakra Petch",sans-serif';g.textAlign='center';g.fillStyle='#ffb13b';g.fillText(msg,W/2,H/2-R*S-34);g.globalAlpha=1}
+  const lab=cur.v<vOrb?'fällt zurück':cur.v<vEsc?'Orbit':'Fluchtgeschwindigkeit';
+  const rd='Winkel '+ang.value+'° · v '+cur.v+' (Orbit ab '+vOrb.toFixed(0)+', Flucht ab '+vEsc.toFixed(0)+') · '+lab+' · Energie '+cur.cost.toFixed(0);
+  if($('rd').textContent!==rd)$('rd').textContent=rd;
+  $('fire').disabled=!st.run||cur.cost>st.en;
+  // Randmarker für Angreifer außerhalb des Bildes
+  for(const r of st.rocks){const px=W/2+r.x*S,py=CY+r.y*S;if(px>0&&px<W&&py>40&&py<H-($('pan').offsetHeight||170))continue;
+    const a=Math.atan2(r.y,r.x),bx=Math.max(14,Math.min(W-14,px)),by=Math.max(54,Math.min(H-($('pan').offsetHeight||170)-14,py));
+    g.save();g.translate(bx,by);g.rotate(a);g.fillStyle=r.m>=15?'#ff5a4e':'#ffb13b';g.beginPath();g.moveTo(8,0);g.lineTo(-6,-6-r.m/4);g.lineTo(-6,6+r.m/4);g.fill();g.restore()}
+  if(msgT>0){g.globalAlpha=Math.min(1,msgT);g.font='700 18px "Chakra Petch",sans-serif';g.textAlign='center';g.fillStyle='#ffb13b';g.fillText(msg,W/2,CY-R*S-34);g.globalAlpha=1}
   // HUD
   $('hull').firstChild.style.width=Math.max(0,st.hull)+'%';
   $('en').firstChild.style.width=(st.en/st.up.cap*100)+'%';
