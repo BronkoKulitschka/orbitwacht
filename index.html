@@ -104,6 +104,7 @@ ul{text-align:left;margin:0 0 14px;padding-left:20px;font-size:15px}li{margin:4p
   <ul>
     <li><b>Tippe auf einen Brocken</b>, um ihn zu erfassen. Du siehst Material, Masse, Zustand, Ankunftszeit und seine volle Bahn.</li>
     <li><b>Ziehen zum Zielen</b> wie bei einer Schleuder. Nach dem Loslassen rechnet der Bahnrechner die Flugbahn aus.</li>
+    <li>Die <b>Kanone steht fest</b> auf dem Planeten und dreht sich mit ihm. Das Rohr schwenkt bis 80° zur Senkrechten. Flache Schüsse krümmt die Schwerkraft stark. Mit genug Tempo fliegst du sogar um den Planeten herum zu Zielen auf der anderen Seite.</li>
     <li>Wähle unten das <b>Geschoss</b>, warte bis es geladen ist, dann <b>Feuer</b>.</li>
     <li>Die Anzeige nennt die <b>nächste Annäherung</b> deines Schusses an das erfasste Ziel. Große Punkte markieren volle Sekunden auf beiden Bahnen.</li>
   </ul>
@@ -328,9 +329,15 @@ function spawnRock(q){
 const aim={a:-Math.PI/2,v:70};
 try{const c=JSON.parse(localStorage.getItem('orbitwacht-aim')||'null');if(c&&isFinite(c.a)&&isFinite(c.v))Object.assign(aim,c)}catch(e){}
 const curAm=()=>amBy(st.ammo);
+// Die Kanone steht fest auf dem Planeten und dreht sich mit ihm (ROT rad/s). Das Rohr schwenkt bis MAXT zur Senkrechten.
+// Schüsse starten deshalb meist schräg: Die Schwerkraft krümmt sie sichtbar, und die Drehung gibt ihnen Schwung mit.
+const ROT=.05,MAXT=80*Math.PI/180;
+const baseAng=()=>-Math.PI/2+st.t*ROT;
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function curShot(){
-  const A=curAm(),v=Math.min(aim.v,A.vmax),ux=Math.cos(aim.a),uy=Math.sin(aim.a);
-  return{x:ux*(R+3),y:uy*(R+3),vx:ux*v,vy:uy*v,v,m:A.m,cost:K*A.m*v*v,ang:aim.a,am:A};
+  const A=curAm(),v=Math.min(aim.v,A.vmax),b=baseAng(),rel=Math.max(-MAXT,Math.min(MAXT,wrap(aim.a-b))),a=b+rel;
+  const ux=Math.cos(a),uy=Math.sin(a),px=Math.cos(b)*(R+3),py=Math.sin(b)*(R+3),sv=ROT*R; // Bahngeschwindigkeit der Oberfläche
+  return{x:px+ux*4,y:py+uy*4,vx:ux*v-Math.sin(b)*sv,vy:uy*v+Math.cos(b)*sv,v,m:A.m,cost:K*A.m*v*v,ang:a,base:b,rel,clamped:Math.abs(wrap(aim.a-b))>MAXT,am:A};
 }
 function setAim(d){
   const dx=d.x0-d.x1,dy=d.y0-d.y1,len=Math.hypot(dx,dy);if(len<8)return;d.moved=true;
@@ -646,7 +653,10 @@ function draw(){
   g.restore();
   // Kanone mit Rückstoß; Rohrfarbe = gewähltes Geschoss
   const rc=st.recoil*st.recoil*5;
-  g.save();g.rotate(ca);g.fillStyle='#ffb13b';g.fillRect(R-3-rc,-3.5,13,7);g.fillStyle=cur.am.col;g.fillRect(R+7-rc,-3.5,3,7);g.fillStyle='#ffb13b';g.beginPath();g.arc(R-1,0,6.5,0,7);g.fill();g.restore();
+  {const b=cur.base,tx=Math.cos(b)*(R+1),ty=Math.sin(b)*(R+1);
+    if(st.drag){g.fillStyle='#ffb13b18';g.beginPath();g.moveTo(tx,ty);g.arc(tx,ty,60,b-MAXT,b+MAXT);g.closePath();g.fill()} // Schwenkbereich
+    g.save();g.translate(tx,ty);g.rotate(ca);g.fillStyle='#ffb13b';g.fillRect(-rc,-3.5,14,7);g.fillStyle=cur.am.col;g.fillRect(11-rc,-3.5,3,7);g.restore();
+    g.save();g.translate(tx,ty);g.rotate(b);g.fillStyle='#ffb13b';g.beginPath();g.arc(0,0,6.5,-Math.PI/2,Math.PI/2);g.fill();g.fillRect(-3,-7,3,14);g.restore()}
   // Brocken nach Material
   for(const r of st.rocks){
     const M=MAT[r.mat],k=Math.max(1,(r.mat==='rubble'?3.5:5)/(r.r*S));
@@ -706,7 +716,7 @@ function draw(){
   if(st.hurt>0){const v=g.createRadialGradient(W/2,CY,Math.min(W,H)*.3,W/2,CY,Math.max(W,H)*.75);v.addColorStop(0,'#ff3b3000');v.addColorStop(1,'#ff3b30'+Math.round(st.hurt*120).toString(16).padStart(2,'0'));g.fillStyle=v;g.fillRect(0,0,W,H)}
   // Panel: Zieldaten, Bahnrechner, Feuer
   const lab=cur.v<vOrb?'fällt zurück':cur.v<vEsc?'Orbit':'Flucht';
-  let rd=`Winkel ${(((aim.a*180/Math.PI+90)%360+360)%360).toFixed(0)}° · v ${cur.v}${aim.v>cur.v?' (max)':''} · ${lab} · Energie ${cur.cost.toFixed(0)}`;
+  let rd=`Neigung ${Math.round(cur.rel*180/Math.PI)}°${cur.clamped?' (Anschlag)':''} · v ${cur.v}${aim.v>cur.v?' (max)':''} · ${lab} · Energie ${cur.cost.toFixed(0)}`;
   if(!st.drag&&st.calc<1)rd+=' · Bahnrechner '+Math.round(st.calc*100)+' %';
   if($('rd').textContent!==rd)$('rd').textContent=rd;
   let tg='Tippe auf einen Brocken, um ihn zu erfassen';

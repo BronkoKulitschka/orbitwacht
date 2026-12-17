@@ -91,3 +91,5 @@ Inspiration für die Bedienung: das Gefühl, eine schwere Kanone bewusst zu bedi
 - Ladezeit pro Geschoss. Munitionswechsel lädt neu.
 
 **Installierbar (PWA).** Manifest, Service Worker (Netz zuerst, offline aus Cache), Icons, Button „App installieren“ im Hauptmenü.
+
+**Kanone fest auf dem Planeten.** Bisher startete jeder Schuss senkrecht von der Oberfläche. Ein senkrechter Schuss wird nur gebremst, aber nicht gekrümmt, deshalb war die Gravitation kaum zu sehen. Jetzt steht die Kanone an einem festen Punkt, der sich mit dem Planeten dreht (0,05 rad/s). Das Rohr schwenkt bis 80° zur Senkrechten, und die Bahngeschwindigkeit der Oberfläche kommt zum Schuss dazu. Flache Schüsse krümmen sich stark. Ziele auf der anderen Seite erreicht man nur über eine Bahn um den Planeten.
