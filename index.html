@@ -104,7 +104,8 @@ ul{text-align:left;margin:0 0 14px;padding-left:20px;font-size:15px}li{margin:4p
   <ul>
     <li><b>Tippe auf einen Brocken</b>, um ihn zu erfassen. Du siehst Material, Masse, Zustand, Ankunftszeit und seine volle Bahn.</li>
     <li><b>Ziehen zum Zielen</b> wie bei einer Schleuder. Nach dem Loslassen rechnet der Bahnrechner die Flugbahn aus.</li>
-    <li>Die <b>Kanone steht fest</b> auf dem Planeten und dreht sich mit ihm. Das Rohr schwenkt bis 80° zur Senkrechten. Flache Schüsse krümmt die Schwerkraft stark. Mit genug Tempo fliegst du sogar um den Planeten herum zu Zielen auf der anderen Seite.</li>
+    <li>Auf dem Planeten stehen <b>vier Kanonen</b>. Tippe eine an, um sie zu wählen. Jede behält ihr eigenes Ziel, ihre Munition und ihren Ladezustand. Der Ring zeigt, ob sie geladen ist (grün). So kannst du vorladen und schnell nacheinander aus verschiedenen Kanonen feuern.</li>
+    <li>Jede <b>Kanone steht fest</b> auf dem Planeten und dreht sich mit ihm. Das Rohr schwenkt bis 80° zur Senkrechten. Flache Schüsse krümmt die Schwerkraft stark. Mit genug Tempo fliegst du sogar um den Planeten herum zu Zielen auf der anderen Seite.</li>
     <li>Wähle unten das <b>Geschoss</b>, warte bis es geladen ist, dann <b>Feuer</b>.</li>
     <li>Die Anzeige nennt die <b>nächste Annäherung</b> deines Schusses an das erfasste Ziel. Große Punkte markieren volle Sekunden auf beiden Bahnen.</li>
   </ul>
@@ -164,25 +165,25 @@ const $=id=>document.getElementById(id);
 const hot=window.claude?.hot;
 
 // ================= Konfiguration =================
-const VIEW=420, SPAWN=660;       // sichtbarer Weltradius / Startabstand der Angreifer
+const VIEW=440, SPAWN=780;       // sichtbarer Weltradius / Startabstand der Angreifer
 const KM=100;                    // 1 Welteinheit = 100 km
-const R=40, GM=144000;           // Planet: v_orbit(Oberfläche)=60, v_flucht≈85
+const R=90, GM=300000;           // Planet: v_orbit(Oberfläche)≈58, v_flucht≈82
 const vOrb=Math.sqrt(GM/R), vEsc=Math.sqrt(2*GM/R);
-const MOON={r:265,R:13,GM:16000};
+const MOON={r:380,R:18,GM:22000};
 const moonW=Math.sqrt(GM/MOON.r)/MOON.r;
 const K=0.0022;                  // Energie pro (m·v²)
 const DT=1/120;                  // fester Physikschritt
 const RG=60;
 const DEBRIS_V=22;               // maximale Streugeschwindigkeit der Trümmer                     // Gravitationsparameter pro Masseneinheit eines Brockens
-const ATM={H:8,CD:.6};          // Atmosphäre: Skalenhöhe und Bremsbeiwert
-const EXO={k:.004,H:50,top:260};  // dünne, weit reichende Exosphäre: bremst vor allem kleine Trümmer
+const ATM={H:12,CD:.6};          // Atmosphäre: Skalenhöhe und Bremsbeiwert
+const EXO={k:.004,H:75,top:300};  // dünne, weit reichende Exosphäre: bremst vor allem kleine Trümmer
 // Ballistischer Faktor cd: Bremsung ∝ Fläche/Masse ∝ 1/Radius. Kleine Trümmer werden stark gebremst,
 // große Brocken kaum. So können Trümmer eingefangen werden und einen Ring bilden (Aerocapture).
 const CD_RUB=2;
 // Ringzone (innerhalb ~4 Planetenradien bzw. der Hill-Sphäre des Mondes): Trümmer stoßen dort ständig unelastisch
 // aneinander. Das dämpft Abweichungen von der Kreisbahn, die Wolke flacht zu einem Ring ab (wie bei echten Planetenringen).
 // Vereinfachung: statt jeden Stoß zu rechnen, zieht eine Dämpfung die Geschwindigkeit langsam zur lokalen Kreisbahn.
-const RINGZ={max:165,moonMax:45,k:.3};
+const RINGZ={max:R*2.8,moonMax:55,k:.3};
 const cfg={snd:true,vib:true,speed:0.7};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('orbitwacht-cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('orbitwacht-cfg',JSON.stringify(cfg))}catch(e){}};
@@ -217,7 +218,7 @@ for(let i=0;i<220;i++)stars.push([Math.random()*2-1,Math.random()*2-1,Math.rando
 function fresh(){return{t:0,wave:0,score:0,hull:100,en:100,
   up:{cap:100,regen:9,pred:4,calc:.8,loadF:1,blast:1,shield:0},
   shots:[],rocks:[],parts:[],rings:[],pops:[],queue:[],spawnT:0,moonA:0,run:false,
-  ammo:'kg',loadT:0,fuse:3,lock:null,recoil:0,kick:[0,0],freeze:0,hurt:0,shake:0,acc:0,rpT:0}}
+  ammo:'kg',loadT:0,sel:0,cans:[0,1,2,3].map(()=>({aim:{a:0,v:70,set:false},ammo:'kg',loadT:0,recoil:0})),fuse:3,lock:null,recoil:0,kick:[0,0],freeze:0,hurt:0,shake:0,acc:0,rpT:0}}
 st=fresh();
 
 // ================= Physik =================
@@ -248,7 +249,7 @@ function predictRocks(){
   const B=st.rocks.map(r=>({x:r.x,y:r.y,vx:r.vx,vy:r.vy,m:r.m,r:r.r,cd:r.cd,ring:r.ring,dead:false,path:[],imp:-1}));let ma=st.moonA;const src=heavyOf(B);let acc;
   for(let i=0;i<PN_R;i++){ma+=moonW*PH_R;
     if(i%3===0)acc=B.map(b=>b.dead?null:rockAcc(b.x,b.y,src,b));
-    B.forEach((b,j)=>{if(b.dead)return;step(b,ma,acc[j][0],acc[j][1],PH_R);b.path.push(b.x,b.y);
+    B.forEach((b,j)=>{if(b.dead||(b.ring&&i>=150))return; /* Trümmer nur 5 s voraus: spart Rechenzeit */step(b,ma,acc[j][0],acc[j][1],PH_R);b.path.push(b.x,b.y);
       if(Math.hypot(b.x,b.y)<R+b.r*.6){b.dead=true;b.imp=i}})}
   st.rocks.forEach((r,j)=>{r.path=B[j].path;r.imp=B[j].imp;r.pt0=st.t});
   st.rpT=.25;
@@ -318,9 +319,9 @@ function startWave(){
 }
 function spawnRock(q){
   const a=Math.random()*Math.PI*2,d=SPAWN,x=Math.cos(a)*d,y=Math.sin(a)*d;
-  // Anflug mit Drehimpuls: Ziel-Periapsis rp zwischen 0 und 95. Nahe Parabelbahn gilt h ≈ √(2·GM·rp) = d·v·sin(Versatz).
+  // Anflug mit Drehimpuls: Ziel-Periapsis rp zwischen 0 und 2,3 R. Nahe Parabelbahn gilt h ≈ √(2·GM·rp) = d·v·sin(Versatz).
   // Etwa die Hälfte trifft den Planeten, der Rest streift ihn: dort entstehen beim Zersprengen leicht Trümmerringe.
-  const sp=9+Math.random()*7+st.wave*1,rp=Math.random()*95,off=Math.asin(Math.min(.9,Math.sqrt(2*GM*rp)/(d*sp)))*(Math.random()<.5?-1:1);
+  const sp=9+Math.random()*7+st.wave*1,rp=Math.random()*R*2.3,off=Math.asin(Math.min(.9,Math.sqrt(2*GM*rp)/(d*sp)))*(Math.random()<.5?-1:1);
   const ang=Math.atan2(-y,-x)+off;
   st.rocks.push(mkRock(x,y,Math.cos(ang)*sp,Math.sin(ang)*sp,q.m,q.mat));
 }
@@ -332,7 +333,7 @@ const curAm=()=>amBy(st.ammo);
 // Die Kanone steht fest auf dem Planeten und dreht sich mit ihm (ROT rad/s). Das Rohr schwenkt bis MAXT zur Senkrechten.
 // Schüsse starten deshalb meist schräg: Die Schwerkraft krümmt sie sichtbar, und die Drehung gibt ihnen Schwung mit.
 const ROT=.05,MAXT=80*Math.PI/180;
-const baseAng=()=>-Math.PI/2+st.t*ROT;
+const baseAng=(i=st.sel)=>-Math.PI/2+i*Math.PI/2+st.t*ROT; // vier Kanonen im Abstand von 90°
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function curShot(){
   const A=curAm(),v=Math.min(aim.v,A.vmax),b=baseAng(),rel=Math.max(-MAXT,Math.min(MAXT,wrap(aim.a-b))),a=b+rel;
@@ -348,14 +349,19 @@ function setAim(d){
 cv.addEventListener('pointerdown',e=>{if(!st.run)return;cv.setPointerCapture(e.pointerId);st.drag={x0:e.clientX,y0:e.clientY,x1:e.clientX,y1:e.clientY,id:e.pointerId,moved:false}});
 cv.addEventListener('pointermove',e=>{const d=st.drag;if(d&&e.pointerId===d.id){d.x1=e.clientX;d.y1=e.clientY;setAim(d)}});
 const endDrag=e=>{const d=st.drag;if(!d||e.pointerId!==d.id)return;st.drag=null;
-  if(!d.moved){ // Tippen: Ziel erfassen
-    const wx=(d.x0-W/2)/S,wy=(d.y0-CY)/S;let bestR=null,bd=1e9;
+  if(!d.moved){ // Tippen: Kanone wählen oder Ziel erfassen
+    const wx=(d.x0-W/2)/S,wy=(d.y0-CY)/S;
+    for(let i=0;i<4;i++){const b=baseAng(i),cx2=Math.cos(b)*R,cy2=Math.sin(b)*R;if(Math.hypot(wx-cx2,wy-cy2)<Math.max(14,30/S)){selCannon(i);return}}let bestR=null,bd=1e9;
     for(const r of st.rocks){const dd=Math.hypot(r.x-wx,r.y-wy)-r.r;if(dd<Math.max(14,22/S)&&dd<bd){bd=dd;bestR=r}}
     st.lock=bestR;if(bestR)SFX.lock();return}
   st.calc=0; // Bahnrechner startet neu
   try{localStorage.setItem('orbitwacht-aim',JSON.stringify(aim))}catch(x){}};
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 
+// Kanonenwahl: jede Kanone behält eigenes Ziel, eigene Munition und eigenen Ladezustand
+function selCannon(i){if(i===st.sel)return;const c=st.cans[st.sel];c.aim={a:aim.a,v:aim.v,set:true};c.ammo=st.ammo;c.loadT=st.loadT;c.recoil=st.recoil;
+  st.sel=i;const n=st.cans[i];if(!n.aim.set){n.aim={a:baseAng(i),v:aim.v,set:true}}aim.a=n.aim.a;aim.v=n.aim.v;st.ammo=n.ammo;st.loadT=n.loadT;st.recoil=n.recoil;
+  for(const b of $('ammo').children)b.setAttribute('aria-pressed',b.dataset.id===st.ammo);$('fz').hidden=!amBy(st.ammo).fuse;st.calc=0;SFX.lock()}
 // Munitionswahl
 $('ammo').innerHTML=AM.map(a=>`<button data-id="${a.id}" aria-pressed="false">${a.n}<small>m ${a.m} · max ${a.vmax}</small></button>`).join('');
 function selAmmo(id){if(st.ammo!==id){st.ammo=id;st.loadT=amBy(id).load*st.up.loadF;st.calc=0}
@@ -449,6 +455,7 @@ function update(dt){
   st.t+=dt;
   st.en=Math.min(st.up.cap,st.en+st.up.regen*dt);
   if(st.loadT>0){st.loadT-=dt;if(st.loadT<=0)SFX.load()}
+  st.cans.forEach((c,i)=>{if(i!==st.sel&&c.loadT>0)c.loadT-=dt;c.recoil=Math.max(0,c.recoil-dt*6)});
   if(msgT>0)msgT-=dt;
   st.spawnT+=dt;
   for(let i=st.queue.length-1;i>=0;i--)if(st.queue[i].delay<=st.spawnT){spawnRock(st.queue[i]);st.queue.splice(i,1)}
@@ -649,14 +656,21 @@ function draw(){
   const pg=g.createRadialGradient(-R*.35,-R*.35,R*.1,0,0,R);pg.addColorStop(0,'#4fa8ff');pg.addColorStop(.7,'#1d4fb8');pg.addColorStop(1,'#0c2560');
   g.fillStyle=pg;g.beginPath();g.arc(0,0,R,0,7);g.fill();
   g.save();g.beginPath();g.arc(0,0,R,0,7);g.clip();g.rotate(st.t*.05);g.fillStyle='#3fbf7a';
-  for(const [a,b,c] of [[-14,-10,13],[12,8,11],[-6,18,7],[20,-18,6]]){g.beginPath();g.ellipse(a,b,c,c*.6,.5,0,7);g.fill()}
+  for(const [a,b,c] of [[-14,-10,13],[12,8,11],[-6,18,7],[20,-18,6],[-22,12,5]]){const k=R/40;g.beginPath();g.ellipse(a*k,b*k,c*k,c*.6*k,.5,0,7);g.fill()}
   g.restore();
   // Kanone mit Rückstoß; Rohrfarbe = gewähltes Geschoss
   const rc=st.recoil*st.recoil*5;
+  for(let i=0;i<4;i++){if(i===st.sel)continue; // geparkte Kanonen: Rohr in gespeicherter Richtung, Ring = Ladezustand
+    const c=st.cans[i],b=baseAng(i),tx=Math.cos(b)*(R+1),ty=Math.sin(b)*(R+1),rel=c.aim.set?Math.max(-MAXT,Math.min(MAXT,wrap(c.aim.a-b))):0;
+    g.save();g.translate(tx,ty);g.scale(1.5,1.5);g.rotate(b+rel);g.fillStyle='#8a7a5a';g.fillRect(0,-3,12,6);g.fillStyle=amBy(c.ammo).col;g.fillRect(9,-3,3,6);g.restore();
+    g.save();g.translate(tx,ty);g.scale(1.5,1.5);g.rotate(b);g.fillStyle='#8a7a5a';g.beginPath();g.arc(0,0,6,-Math.PI/2,Math.PI/2);g.fill();g.restore();
+    const lp=c.loadT>0?1-c.loadT/(amBy(c.ammo).load*st.up.loadF):1;g.lineWidth=2/S;g.strokeStyle=lp>=1?'#7dffb0':'#ffb13b';g.globalAlpha=.8;
+    g.beginPath();g.arc(tx,ty,Math.max(9,13/S),-Math.PI/2,-Math.PI/2+lp*6.283);g.stroke();g.globalAlpha=1}
   {const b=cur.base,tx=Math.cos(b)*(R+1),ty=Math.sin(b)*(R+1);
+    g.lineWidth=2.2/S;g.strokeStyle='#ffb13b';g.beginPath();g.arc(tx,ty,Math.max(10,15/S),0,7);g.stroke(); // gewählte Kanone
     if(st.drag){g.fillStyle='#ffb13b18';g.beginPath();g.moveTo(tx,ty);g.arc(tx,ty,60,b-MAXT,b+MAXT);g.closePath();g.fill()} // Schwenkbereich
-    g.save();g.translate(tx,ty);g.rotate(ca);g.fillStyle='#ffb13b';g.fillRect(-rc,-3.5,14,7);g.fillStyle=cur.am.col;g.fillRect(11-rc,-3.5,3,7);g.restore();
-    g.save();g.translate(tx,ty);g.rotate(b);g.fillStyle='#ffb13b';g.beginPath();g.arc(0,0,6.5,-Math.PI/2,Math.PI/2);g.fill();g.fillRect(-3,-7,3,14);g.restore()}
+    g.save();g.translate(tx,ty);g.scale(1.5,1.5);g.rotate(ca);g.fillStyle='#ffb13b';g.fillRect(-rc,-3.5,14,7);g.fillStyle=cur.am.col;g.fillRect(11-rc,-3.5,3,7);g.restore();
+    g.save();g.translate(tx,ty);g.scale(1.5,1.5);g.rotate(b);g.fillStyle='#ffb13b';g.beginPath();g.arc(0,0,6.5,-Math.PI/2,Math.PI/2);g.fill();g.fillRect(-3,-7,3,14);g.restore()}
   // Brocken nach Material
   for(const r of st.rocks){
     const M=MAT[r.mat],k=Math.max(1,(r.mat==='rubble'?3.5:5)/(r.r*S));
@@ -699,6 +713,11 @@ function draw(){
   g.setTransform(DPR,0,0,DPR,0,0);
   if(st.drag){const d=st.drag;g.strokeStyle='#ffffff55';g.lineWidth=2;g.beginPath();g.moveTo(d.x0,d.y0);g.lineTo(d.x1,d.y1);g.stroke();
     g.fillStyle='#fff';g.beginPath();g.arc(d.x0,d.y0,5,0,7);g.fill()}
+  // Kanonennummern
+  g.font='700 12px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';
+  for(let i=0;i<4;i++){const b=baseAng(i),px=W/2+Math.cos(b)*(R*S+26)+st.kick[0],py=CY+Math.sin(b)*(R*S+26)+st.kick[1];
+    g.fillStyle=i===st.sel?'#ffb13b':'#e8ecff88';g.fillText(String(i+1),px,py)}
+  g.textBaseline='alphabetic';
   // Randmarker
   g.font='600 12px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';
   for(const r of st.rocks){if(onScreen(r.x,r.y))continue;
@@ -716,7 +735,7 @@ function draw(){
   if(st.hurt>0){const v=g.createRadialGradient(W/2,CY,Math.min(W,H)*.3,W/2,CY,Math.max(W,H)*.75);v.addColorStop(0,'#ff3b3000');v.addColorStop(1,'#ff3b30'+Math.round(st.hurt*120).toString(16).padStart(2,'0'));g.fillStyle=v;g.fillRect(0,0,W,H)}
   // Panel: Zieldaten, Bahnrechner, Feuer
   const lab=cur.v<vOrb?'fällt zurück':cur.v<vEsc?'Orbit':'Flucht';
-  let rd=`Neigung ${Math.round(cur.rel*180/Math.PI)}°${cur.clamped?' (Anschlag)':''} · v ${cur.v}${aim.v>cur.v?' (max)':''} · ${lab} · Energie ${cur.cost.toFixed(0)}`;
+  let rd=`Kanone ${st.sel+1} · Neigung ${Math.round(cur.rel*180/Math.PI)}°${cur.clamped?' (Anschlag)':''} · v ${cur.v}${aim.v>cur.v?' (max)':''} · ${lab} · Energie ${cur.cost.toFixed(0)}`;
   if(!st.drag&&st.calc<1)rd+=' · Bahnrechner '+Math.round(st.calc*100)+' %';
   if($('rd').textContent!==rd)$('rd').textContent=rd;
   let tg='Tippe auf einen Brocken, um ihn zu erfassen';
