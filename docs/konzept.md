@@ -5,7 +5,7 @@ Arbeitstitel. Ein Mobile-Spiel, in dem du deinen Heimatplaneten mit einer Planet
 ## Kernloop
 
 1. **Welle kommt:** Asteroiden (später auch Schiffe) fliegen von außen ein und werden vom Planeten angezogen.
-2. **Zielen:** Winkel und Tempo über Regler einstellen, eine gepunktete Vorschau zeigt die gekrümmte Flugbahn.
+2. **Zielen:** Durch Ziehen Winkel und Tempo einstellen, eine gepunktete Vorschau zeigt die gekrümmte Flugbahn. Geschossen wird per Feuer-Button.
 3. **Schießen:** Jeder Schuss kostet Energie aus einem Kondensator, der sich langsam auflädt.
 4. **Wirkung:** Kleine Brocken zerbrechen, große werden nur abgelenkt.
 5. **Welle geschafft:** Du wählst 1 von 3 Upgrades, dann kommt die nächste, härtere Welle.
@@ -24,10 +24,10 @@ Arbeitstitel. Ein Mobile-Spiel, in dem du deinen Heimatplaneten mit einer Planet
 
 ## Steuerung (Touch)
 
-- Unten ein Bedienfeld: Regler für **Winkel** (0–359°, 0° = oben, im Uhrzeigersinn) und **Tempo**, je mit −/+ Tasten für Feineinstellung (gedrückt halten wiederholt).
-- Großer **Feuer**-Button. Er ist gesperrt, wenn die Energie nicht reicht.
-- Die Flugbahnvorschau aktualisiert sich live beim Einstellen, darunter stehen Tempo, Bahnbereich (fällt zurück, Orbit, Flucht) und Energiekosten.
-- Die Kamera ist nah am Planeten. Angreifer außerhalb des Bildes werden als Pfeile am Rand angezeigt (rot = schwer).
+- **Zielen durch Ziehen** wie bei einer Schleuder: Die Gegenrichtung des Zugs gibt den Winkel vor, die Länge das Tempo. Beim Ziehen läuft die Zeit in Zeitlupe.
+- Das Ziel bleibt nach dem Loslassen stehen. Geschossen wird nur mit dem **Feuer**-Button, also kann man mehrmals mit derselben Einstellung feuern.
+- Die Flugbahnvorschau zeigt live die gekrümmte Bahn. Unten stehen Winkel, Tempo, Bahnbereich (fällt zurück, Orbit, Flucht) und Energiekosten.
+- Angreifer außerhalb des Bildes werden als Pfeile am Rand angezeigt (rot = schwer).
 
 ## Progression
 
@@ -41,4 +41,4 @@ Arbeitstitel. Ein Mobile-Spiel, in dem du deinen Heimatplaneten mit einer Planet
 
 ## Prototyp (Stand jetzt)
 
-Enthält: Gravitation von Planet und Mond, Steuerung über Winkel- und Tempo-Regler mit Feuer-Button und Live-Vorschau, Energiekosten ½mv², Impulsübertrag mit Ablenken und Zerbrechen, Einschlagsschaden, Wellen und Upgrades. Läuft im Handy-Browser, ohne Build-Schritt.
+Enthält: Gravitation von Planet und Mond, Zielen per Ziehen, Schießen per Feuer-Button, Live-Vorschau, Energiekosten ½mv², Impulsübertrag mit Ablenken und Zerbrechen, Einschlagsschaden, Wellen und Upgrades. Läuft im Handy-Browser, ohne Build-Schritt.

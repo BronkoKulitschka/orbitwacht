@@ -9,4 +9,4 @@ Web-Prototyp für ein Mobile-Spiel: Verteidige deinen Heimatplaneten mit einer P
 
 - Konzept: [docs/konzept.md](docs/konzept.md)
 
-Steuerung: Winkel und Tempo mit Reglern einstellen, dann Feuer. Die Vorschau zeigt die gekrümmte Bahn.
+Steuerung: Ziehen zum Zielen (Richtung und Länge = Winkel und Tempo), Schießen mit dem Feuer-Button.
