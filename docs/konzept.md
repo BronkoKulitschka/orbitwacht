@@ -95,3 +95,8 @@ Inspiration für die Bedienung: das Gefühl, eine schwere Kanone bewusst zu bedi
 **Kanone fest auf dem Planeten.** Bisher startete jeder Schuss senkrecht von der Oberfläche. Ein senkrechter Schuss wird nur gebremst, aber nicht gekrümmt, deshalb war die Gravitation kaum zu sehen. Jetzt steht die Kanone an einem festen Punkt, der sich mit dem Planeten dreht (0,05 rad/s). Das Rohr schwenkt bis 80° zur Senkrechten, und die Bahngeschwindigkeit der Oberfläche kommt zum Schuss dazu. Flache Schüsse krümmen sich stark. Ziele auf der anderen Seite erreicht man nur über eine Bahn um den Planeten.
 
 **Größerer Planet, vier Kanonen.** Planetenradius 90 statt 40 (GM angepasst, Orbit- und Fluchtgeschwindigkeit an der Oberfläche bleiben etwa 58 und 82). Mondbahn 380, Ringzone bis 2,8 R. Vier Kanonen stehen im Abstand von 90° und drehen sich mit dem Planeten. Antippen wählt eine Kanone. Jede behält ihr Ziel, ihre Munition und ihren Ladezustand, angezeigt als Ring (grün = geladen). Man kann also verschiedene Munition vorladen und schnell nacheinander feuern.
+
+**Zielhilfen (Testphase).**
+- **Abfangpunkt:** Der Bahnrechner sucht die Stelle, an der sich Schussbahn und Bahn des erfassten Brockens am nächsten kommen. Ohne erfasstes Ziel nimmt er den nächstgelegenen großen Brocken. Ein Fadenkreuz markiert sie, der Text sagt „Schuss x s zu früh/zu spät“ oder „Timing passt“. Ein gestrichelter Kreis zeigt, wo der Brocken ist, wenn der Schuss ankommt.
+- **Feinjustierung:** Neigung ±0,5° und Tempo ±1 per Taste, gedrückt halten wiederholt.
+- **Magnetisches Einrasten:** Nach dem Loslassen prüft der Rechner ±1,5° um die Zielrichtung. Gibt es dort eine Trefferlösung, rastet das Ziel mit Doppelklick und Vibration ein. Beim Feinjustieren rastet nichts ein.
