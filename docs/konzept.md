@@ -56,3 +56,38 @@ Arbeitstitel. Ein Mobile-Spiel, in dem du deinen Heimatplaneten mit einer Planet
 ## Prototyp (Stand jetzt)
 
 Enthält: Gravitation von Planet und Mond, Zielen per Ziehen, Schießen per Feuer-Button, Live-Vorschau, Energiekosten ½mv², Impulsübertrag mit Ablenken und Zerbrechen, Einschlagsschaden, Wellen und Upgrades. Läuft im Handy-Browser, ohne Build-Schritt.
+
+## Stand Dezember 2026: Taktik-Update
+
+Inspiration für die Bedienung: das Gefühl, eine schwere Kanone bewusst zu bedienen (Ziel erfassen, Daten lesen, Munition wählen, laden, Bahn rechnen). Alle Namen, Grafiken und Regeln sind eigene.
+
+**Weniger, größere Brocken.** Pro Welle 2 + 0,6·Welle Brocken mit Masse 12 bis 60. Jeder Treffer überträgt Impuls und senkt die Struktur. Ist sie bei 0, zerbricht der Brocken in 2 Teile (Eis in 3). Stücke unter Masse 6 zerfallen zu Staub.
+
+**Materialien**
+
+| Material | Dichte | Struktur je Masse | Typisch |
+|---|---|---|---|
+| Stein | mittel | 14 | Allrounder |
+| Eis | gering (groß) | 8 | spröde, zerspringt in 3 Teile |
+| Metall | hoch (klein) | 28 | kaum zu zerstören, besser ablenken |
+| Geröll | mittel | 6 | Ringstücke |
+
+**Geschosse** (Ladezeit, Energie ½mv²)
+
+| Geschoss | Masse | v max | Wirkung |
+|---|---|---|---|
+| Kinetik | 1 | 150 | günstig, solider Impuls |
+| Penetrator | 3 | 110 | viel Impuls, stark gegen Metall, ideal zum Ablenken |
+| Sprengkopf | 1,5 | 130 | Druckwelle (Radius 24), stark gegen Stein und Eis |
+| Zeitzünder | 1,2 | 140 | zerlegt sich nach 0,5 bis 10 s in 16 Splitter, stark gegen Ringe und Eis |
+
+**Trümmerringe.** Ab Welle 3 (ungerade) liegt ein Geröllring um den Planeten. Die Atmosphäre bremst die Stücke, sie sinken in 30 bis 90 s ab und schlagen ein. Ab Welle 4 (gerade) kreist ein Ring um den Mond, innerhalb seiner Hill-Sphäre stabil. Er blockiert Schüsse am Mond vorbei und muss geräumt werden.
+
+**Strategisches Zielen**
+- Tippen erfasst ein Ziel: Material, Masse, Struktur, Einschlagszeit, volle 15-s-Bahn.
+- Nach dem Loslassen baut der Bahnrechner die Flugbahn in etwa 0,8 s auf. Beim Ziehen gibt es nur eine 1-s-Schnellrechnung.
+- Die Anzeige nennt die nächste Annäherung des Schusses an das Ziel oder die Trefferzeit.
+- Zeitzünder: Der Zerlegungspunkt wird als Kreis angezeigt.
+- Ladezeit pro Geschoss. Munitionswechsel lädt neu.
+
+**Installierbar (PWA).** Manifest, Service Worker (Netz zuerst, offline aus Cache), Icons, Button „App installieren“ im Hauptmenü.

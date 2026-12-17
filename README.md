@@ -1,12 +1,15 @@
 # Orbitwacht
 
-Web-Prototyp für ein Mobile-Spiel: Verteidige deinen Heimatplaneten mit einer Planetenkanone. Gravitation, Orbit- und Fluchtgeschwindigkeit, ½mv² und Impulserhaltung bestimmen jeden Schuss.
+Mobile-Spiel (Web/PWA): Verteidige deinen Heimatplaneten mit einer Planetenkanone. Gravitation von Planet, Mond und Brocken, Atmosphärenbremsung, Orbit- und Fluchtgeschwindigkeit, ½mv² und Impulserhaltung bestimmen jeden Schuss.
 
-## Im Browser starten
+## Spielen und installieren
 
-- **Online:** https://bronkokulitschka.github.io/orbitwacht/ (sobald GitHub Pages aktiv ist: Settings → Pages → Deploy from a branch → `main` / `(root)`)
-- **Lokal:** Repo herunterladen und `index.html` per Doppelklick im Browser öffnen. Es gibt keinen Build-Schritt und keine Abhängigkeiten.
+- **Online:** https://bronkokulitschka.github.io/orbitwacht/
+- **Als App:** Im Hauptmenü auf „App installieren“ tippen (Android/Chrome: Installationsdialog; iPhone: Safari → Teilen → Zum Home-Bildschirm). Danach läuft das Spiel im Vollbild und offline.
+- **Lokal:** `index.html` im Browser öffnen. Kein Build-Schritt, keine Abhängigkeiten.
 
-- Konzept: [docs/konzept.md](docs/konzept.md)
+## Dateien
 
-Steuerung: Ziehen zum Zielen (Richtung und Länge = Winkel und Tempo), Schießen mit dem Feuer-Button.
+- `index.html` – das komplette Spiel
+- `manifest.webmanifest`, `sw.js`, `icon-*.png` – Installierbarkeit und Offline-Betrieb. Bei Änderungen am Spiel `VERSION` in `sw.js` erhöhen.
+- `docs/konzept.md` – Spielkonzept
