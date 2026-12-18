@@ -528,7 +528,7 @@ function fireSalvo(at){
 }
 function launch(a){
   const az=st.gun.az+gauss()*SIG_A,el=st.gun.el+gauss()*SIG_A,v=st.set.v*(1+gauss()*SIG_V);
-  st.sh.push({a,tl:st.t,az,el,v,sa:Math.sin(az*D2R),ca:Math.cos(az*D2R),se:Math.sin(el*D2R),ce:Math.cos(el*D2R),dead:false,pd:{}});
+  st.sh.push({a,tl:st.t,az,el,v,sa:Math.sin(az*D2R),ca:Math.cos(az*D2R),se:Math.sin(el*D2R),ce:Math.cos(el*D2R),dead:false,pd:{},ph:Math.random()*4|0});
   st.recoil=1;st.fireT=st.t;st.shake=Math.min(1,st.shake+.35);SFX.fire();
 }
 const sPos=(s,t)=>{const tau=t-s.tl,h=s.v*s.ce*tau;return[h*s.sa,h*s.ca,s.v*s.se*tau-G/2*tau*tau]};
@@ -633,8 +633,108 @@ function drawCannon(){
   // Ganzzahlige Skalierung für scharfe Pixel
   // Skalierung auf ganze Gerätepixel gerundet, damit die Pixel scharf bleiben
   const target=DESK?Math.min(W*.3,SKY*.36,170):Math.min(W*.2,SKY*.24,114),sc=Math.max(.2,Math.round(target/SPR.fh*DPR)/DPR),dw=SPR.fw*sc,dh=SPR.fh*sc;
+  const X0=Math.round(W-dw*.96),Y0=Math.round(SKY-dh+2),u=sc*SPR.fw/128;
+  // Mündung im 128-px-Frame bei (17|21), Rohr zeigt nach links oben
+  MZ={x:X0+17*u,y:Y0+21*u,dx:-.82,dy:-.57,sc:u};
   cx.imageSmoothingEnabled=false;
-  cx.drawImage(SPR.img,f*SPR.fw,row*SPR.fh,SPR.fw,SPR.fh,Math.round(W-dw*.96),Math.round(SKY-dh+2),dw,dh);
+  cx.drawImage(SPR.img,f*SPR.fw,row*SPR.fh,SPR.fw,SPR.fh,X0,Y0,dw,dh);
+  cx.imageSmoothingEnabled=true;
+}
+
+// ================= Projektile =================
+// Sprite-Sheet assets/projectiles.png (optional): 4 Spalten (Flug-Loop) × 6 Zeilen quadratischer Frames,
+// transparenter Hintergrund, Geschossspitze zeigt nach rechts, Geschoss mittig im Frame.
+// Zeilen: 1 Penetrator, 2 Sprengkopf, 3 Splitter, 4 Thermit, 5 EMP, 6 Mündungsfunke (wird beim Abschuss an der Mündung gezeigt).
+// Fehlt die Datei oder passt das Raster nicht, zeichnet das Spiel eigene Pixel-Platzhalter im selben Format.
+// Für die Einzeldatei-Fassung kann ein Data-URI in window.PROJ_SPRITE stehen.
+const PROJ={cols:4,rows:6,fw:32,fh:32,img:null,ext:false};
+const LAUNCH=.7;              // s: so lange fliegt ein Geschoss sichtbar von der Mündung in den Himmel
+let MZ=null;                  // Mündung der Kanone auf dem Bildschirm, wird beim Zeichnen der Kanone gesetzt
+(function placeholder(){
+  const N=32,c=document.createElement('canvas');c.width=N*4;c.height=N*6;const g=c.getContext('2d'),OL='#1a0f2e';
+  for(let r=0;r<6;r++)for(let f=0;f<4;f++){
+    const m=new Map();
+    const P=(x,y,col,glow)=>{if(x>=1&&y>=1&&x<N-1&&y<N-1)m.set(x+','+y,{col,glow})};
+    const rect=(x0,y0,w,h,col,glow)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)P(x,y,col,glow)};
+    const disc=(x0,y0,rr,col,glow)=>{for(let y=-rr;y<=rr;y++)for(let x=-rr;x<=rr;x++)if(x*x+y*y<=rr*rr+rr*.6)P(x0+x,y0+y,col,glow)};
+    const k=AK[r];
+    if(k==='P'){        // Penetrator: schlanker Pfeil mit Leitwerk, kaltes Triebwerk
+      const L=[2,4,3,5][f];rect(8-L,15,L,2,f%2?'#5fe1ff':'#c8f6ff',1);
+      rect(8,15,15,2,'#aeb8d0');rect(8,15,15,1,'#eef3ff');rect(23,15,2,2,'#ffffff');P(25,16,'#d6deef');
+      rect(8,13,3,2,'#6f6a9a');rect(8,17,3,2,'#6f6a9a');
+    }else if(k==='S'){  // Sprengkopf: dicke Granate mit Bauchbinde, Amber-Flamme
+      const L=[4,6,3,5][f];rect(11-L,15,L,2,'#ffb13b',1);rect(11-Math.ceil(L/2),15,Math.ceil(L/2),2,'#fff2c0',1);P(12-L,14,'#ff9b3b',1);
+      rect(11,13,11,6,'#ff9b3b');rect(11,13,11,1,'#ffd08a');rect(11,18,11,1,'#b8561c');rect(14,13,1,6,'#5a2a3a');rect(15,13,1,6,'#3b2350');
+      rect(22,14,2,4,'#ff9b3b');P(22,14,'#ffd08a');P(24,15,'#ffd08a');P(24,16,'#ff9b3b');
+    }else if(k==='F'){  // Splitter: segmentierte Hülle, Funken dahinter
+      for(let i=0;i<5;i++){const h=(f*7+i*13)%11;P(3+h%7,12+((h*5+i*3)%9),i%2?'#ffe066':'#ffffff',1)}
+      rect(10,14,13,5,'#ffe066');rect(10,14,13,1,'#fff6b8');rect(10,18,13,1,'#c79a2a');for(const x of[13,16,19])rect(x,14,1,5,'#7a5a2a');
+      rect(23,15,1,3,'#ffe066');P(24,16,'#fff6b8');
+    }else if(k==='T'){  // Thermit: glühender Plasmakern, flackernde Fackel
+      for(let i=0;i<6;i++){const h=(f*5+i*7)%9;P(6+h,13+((h+i)%7),i%3?'#ff3d8b':'#ffb13b',1)}
+      rect(9,14,6,5,'#ff3d8b',1);
+      disc(19,16,4,'#ff6fae');disc(19,16,2,'#ffd0e4');P(19,16,'#ffffff');P(20,15,'#ffffff');
+    }else if(k==='E'){  // EMP: violette Kugel mit rotierendem Cyan-Ring
+      for(let i=0;i<4;i++){const a=i*Math.PI/2+f*Math.PI/8;P(Math.round(17+Math.cos(a)*8),Math.round(16+Math.sin(a)*8),'#5fe1ff',1);
+        P(Math.round(17+Math.cos(a+.25)*8),Math.round(16+Math.sin(a+.25)*8),'#5fe1ff',1)}
+      for(let x=7;x<12;x++)P(x,16+((x+f)%2?-1:1),'#5fe1ff',1);
+      disc(17,16,4,'#a596ff');disc(17,16,2,'#e6e0ff');P(17,16,'#ffffff');P(16,15,'#ffffff');
+    }else{              // Mündungsfunke
+      const R=[6,9,7,4][f];for(let i=0;i<8;i++){const a=i*Math.PI/4+(f%2)*.4;for(let d=1;d<=R-(i%2)*3;d++)P(Math.round(16+Math.cos(a)*d),Math.round(16+Math.sin(a)*d),d<3?'#ffffff':d<R-2?'#ffe066':'#ffb13b',1)}
+      disc(16,16,2,'#ffffff',1);
+    }
+    // 1-px-Outline in dunklem Violett um alles, was nicht leuchtet
+    for(const[key,v]of[...m]){if(v.glow)continue;const[x,y]=key.split(',').map(Number);
+      for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=(x+dx)+','+(y+dy);if(!m.has(q))m.set(q,{col:OL,glow:0})}}
+    for(const[key,v]of m){const[x,y]=key.split(',').map(Number);g.fillStyle=v.col;g.fillRect(f*N+x,r*N+y,1,1)}
+  }
+  PROJ.img=c;
+})();
+{const im=new Image();im.onload=()=>{const fw=im.width/PROJ.cols,rows=Math.round(im.height/fw);
+  if(fw>=8&&(rows===5||rows===6)&&Math.abs(im.height/rows/fw-1)<.05){PROJ.img=im;PROJ.fw=fw;PROJ.fh=im.height/rows;PROJ.rows=rows;PROJ.ext=true}
+  else console.warn('projectiles.png: Raster passt nicht (erwartet 4 Spalten × 6 Zeilen quadratischer Frames). Platzhalter bleiben aktiv.',im.width,im.height)};
+ im.src=window.PROJ_SPRITE||'assets/projectiles.png'}
+
+// Bildschirmposition eines Geschosses: die ersten LAUNCH Sekunden auf einer Kurve aus der Mündung
+// (zuerst in Rohrrichtung) hin zur echten Himmelsposition, danach die Himmelsprojektion selbst.
+function shotScr(s,t){
+  const p=prjP(sPos(s,t)),a=(t-s.tl)/LAUNCH;
+  if(a>=1||!MZ)return[p[0],p[1],1];
+  const u=1-(1-a)*(1-a),L=Math.hypot(p[0]-MZ.x,p[1]-MZ.y)*.45,qx=MZ.x+MZ.dx*L,qy=MZ.y+MZ.dy*L,v=1-u;
+  return[v*v*MZ.x+2*v*u*qx+u*u*p[0],v*v*MZ.y+2*v*u*qy+u*u*p[1],u];
+}
+// Leuchtspur je Munitionsart: Breite, Länge (Stützpunkte), Funken, Zickzack
+const TRAIL={P:{w:1.4,n:9},S:{w:2.4,n:12},F:{w:1.8,n:9,sp:1},T:{w:3,n:14},E:{w:1.8,n:8,zz:1}};
+function drawShots(){
+  const far=DESK?34:28,fw=PROJ.fw,fh=PROJ.fh;
+  for(const s of st.sh){
+    const age=st.t-s.tl,c=AM[s.a].c,tr=TRAIL[s.a],h=shotScr(s,st.t),[x,y]=h;
+    if(h[2]>=1&&!inSky(x,y,40))continue;
+    const sz=(MZ?Math.max(far,32*MZ.sc*1.3):far)*(1-h[2])+far*h[2]*clamp(1.25-dist(sPos(s,st.t))/24000,.75,1);
+    cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';
+    // Leuchtspur
+    let px=x,py=y;
+    const dk=h[2]<1?.035:.1;
+    for(let k=1;k<=tr.n;k++){let tk=st.t-k*dk,last=false;if(tk<=s.tl){tk=s.tl;last=true}
+      const q=shotScr(s,tk),al=1-k/(tr.n+1);
+      cx.globalAlpha=al*.6;cx.strokeStyle=k<2?'#ffffff':c;cx.lineWidth=tr.w*(.5+.7*al)*(1+(1-h[2])*1.8);cx.beginPath();cx.moveTo(px,py);
+      if(tr.zz){const mx=(px+q[0])/2,my=(py+q[1])/2,o=((k+Math.floor(st.t*20))%2?3:-3)*al;cx.lineTo(mx+o,my-o)}
+      cx.lineTo(q[0],q[1]);cx.stroke();
+      if(tr.sp&&k%2===0){const j=((k*7+s.ph*3+Math.floor(st.t*15))%5)-2;cx.fillStyle='#fff6b8';cx.fillRect(q[0]+j,q[1]-j,1.6,1.6)}
+      px=q[0];py=q[1];if(last)break}
+    // Glühen um den Kopf
+    const gr=sz*.55,gg=cx.createRadialGradient(x,y,0,x,y,gr);gg.addColorStop(0,c+'aa');gg.addColorStop(1,c+'00');
+    cx.globalAlpha=1;cx.fillStyle=gg;cx.beginPath();cx.arc(x,y,gr,0,7);cx.fill();
+    cx.restore();
+    // Pixel-Sprite, entlang der Flugrichtung gedreht
+    const lb=h[2]<1?.03:.4,q=age>.03?shotScr(s,Math.max(s.tl,st.t-lb)):null,ang=q?Math.atan2(y-q[1],x-q[0]):MZ?Math.atan2(MZ.dy,MZ.dx):-Math.PI/2;
+    const fr=(Math.floor(age*12)+s.ph)%4,row=AK.indexOf(s.a);
+    cx.save();cx.translate(x,y);cx.rotate(ang);cx.imageSmoothingEnabled=false;
+    cx.drawImage(PROJ.img,fr*fw,row*fh,fw,fh,-sz/2,-sz/2,sz,sz);cx.restore();
+    // Mündungsfunke in den ersten Augenblicken
+    if(MZ&&age<.25&&PROJ.rows>5){const ms=48*MZ.sc*(1+age*2);cx.save();cx.globalAlpha=1-age/.25;cx.translate(MZ.x,MZ.y);cx.rotate(Math.atan2(MZ.dy,MZ.dx));
+      cx.imageSmoothingEnabled=false;cx.drawImage(PROJ.img,Math.min(3,Math.floor(age*16))*fw,5*fh,fw,fh,-ms/2,-ms/2,ms,ms);cx.restore()}
+  }
   cx.imageSmoothingEnabled=true;
 }
 
@@ -705,9 +805,6 @@ function drawSky(){
     if(sel){cx.strokeStyle='#ff5a4e';cx.lineWidth=1.5;const b=11;cx.beginPath();
       for(const[sx,sy]of[[-1,-1],[1,-1],[1,1],[-1,1]]){cx.moveTo(x+sx*b,y+sy*(b-5));cx.lineTo(x+sx*b,y+sy*b);cx.lineTo(x+sx*(b-5),y+sy*b)}cx.stroke()}
   }
-  // Geschosse im Flug
-  for(const s of st.sh){const S=sPos(s,st.t),[x,y]=prjP(S),[x0,y0]=prjP(sPos(s,Math.max(s.tl,st.t-.25)));
-    cx.strokeStyle=AM[s.a].c;cx.lineWidth=2;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x,y);cx.stroke();cx.fillStyle='#fff';cx.fillRect(x-1,y-1,2.5,2.5)}
   // Effekte
   st.fx=st.fx.filter(f=>st.t-f.t0<(f.k==='imp'?2.5:1.2));
   for(const f of st.fx){const a=st.t-f.t0;
@@ -724,11 +821,14 @@ function drawSky(){
   if(SPR.ok)drawCannon();else
   {const bx=W-Math.min(70,W*.17),by=SKY+4,tx=W/2,ty=hy-st.gun.el*K,a=Math.atan2(ty-by,tx-bx),L=Math.min(150,SKY*.42)-st.recoil*16,
       ca=Math.cos(a),sa=Math.sin(a),nx=-sa,ny=ca,w0=30,w1=12,ex=bx+ca*L,ey=by+sa*L;
+    MZ={x:ex,y:ey,dx:ca,dy:sa,sc:1};
     cx.fillStyle='#1b1530';cx.strokeStyle='#ffb13b66';cx.lineWidth=1.5;
     cx.beginPath();cx.moveTo(bx+nx*w0,by+ny*w0);cx.lineTo(ex+nx*w1,ey+ny*w1);cx.lineTo(ex-nx*w1,ey-ny*w1);cx.lineTo(bx-nx*w0,by-ny*w0);cx.closePath();cx.fill();cx.stroke();
     cx.save();cx.translate(ex,ey);cx.rotate(a);cx.fillStyle='#2a2246';cx.fillRect(-4,-w1-4,12,2*w1+8);cx.strokeRect(-4,-w1-4,12,2*w1+8);cx.restore();
     cx.fillStyle='#120d22';cx.beginPath();cx.ellipse(bx,by,58,26,0,Math.PI,2*Math.PI);cx.fill();cx.stroke();
     if(st.recoil>.7){const fx=ex+ca*14,fy=ey+sa*14,gg=cx.createRadialGradient(fx,fy,0,fx,fy,60);gg.addColorStop(0,'#fff6d0');gg.addColorStop(.3,'#ffb13baa');gg.addColorStop(1,'#ffb13b00');cx.fillStyle=gg;cx.beginPath();cx.arc(fx,fy,60,0,7);cx.fill()}}
+  // Geschosse im Flug: vor der Kanone, damit sie sichtbar aus der Mündung kommen
+  drawShots();
   // Elevationsleiter
   cx.font='500 10px "Chakra Petch",sans-serif';cx.textAlign='left';
   for(let e=0;e<=80;e+=5){const y=hy-e*K;if(y<HUD+24)break;cx.fillStyle='#ffffff55';cx.fillRect(0,y,e%10?6:12,1);if(!(e%10)){cx.fillStyle='#ffffff88';cx.fillText(e+'°',14,y+3.5)}}
