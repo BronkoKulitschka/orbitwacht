@@ -119,7 +119,62 @@ td,th{border-bottom:1px solid var(--ln);padding:4px 3px;text-align:left;vertical
   #keys kbd{font:600 11px "Chakra Petch",sans-serif;border:1px solid #ffffff40;border-radius:4px;padding:1px 5px;color:var(--ink)}
   #tip{left:60px}
 }
-@media(prefers-reduced-motion:reduce){.ov .card,#lock[aria-pressed=true]{animation:none}}
+/* Credits im HUD */
+#cr{color:#ffd34d}#cr.pop{animation:crpop .45s ease-out}@keyframes crpop{30%{transform:scale(1.25);color:#fff6c8}}
+/* Arsenal: Upgrade-Shop zwischen den Wellen */
+#shop{align-items:stretch;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.shopc{max-width:560px;display:flex;flex-direction:column;gap:8px;text-align:left;max-height:100%;margin:0 auto}
+.sh-head{display:flex;gap:10px;align-items:stretch}
+.sh-ti{flex:1}.sh-ti small{font-size:11px;letter-spacing:.2em;color:var(--dim)}
+.sh-ti h2{font-size:22px;margin:0}.sh-ti p{margin:2px 0 0;font-size:12.5px;color:var(--dim)}
+.wallet{flex:none;min-width:104px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:6px 12px;border-radius:12px;background:linear-gradient(#2a2108,#141006);border:1px solid #ffd34d66;box-shadow:inset 0 1px 0 #ffffff14,0 0 18px #ffd34d22}
+.wallet small{font-size:10px;letter-spacing:.14em;color:#ffd34daa;text-transform:uppercase}
+.wallet b{font-size:28px;line-height:1;color:#ffd34d;font-variant-numeric:tabular-nums;text-shadow:0 0 12px #ffd34d66}
+.earn{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:12px}
+.earn span{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:3px 8px;color:var(--dim)}
+.earn b{color:#ffd34d;margin-left:6px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#050716;border:1px solid var(--ln);border-radius:12px;padding:4px}
+.tabs button{min-height:40px;padding:4px 6px;font-size:13px;border-radius:9px;background:transparent;color:var(--dim);position:relative}
+.tabs button[aria-selected=true]{background:var(--pn2);color:var(--c);box-shadow:inset 0 -2px 0 var(--c),0 2px 0 #05061099}
+.tabs em{font-style:normal;font-size:10.5px;background:#ffd34d;color:#1a1000;border-radius:9px;padding:0 6px;margin-left:5px;vertical-align:1px}
+.ups{flex:1;overflow-y:auto;overscroll-behavior:contain;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.ups .col{display:none;gap:6px}.ups .col.cur{display:grid}
+.ups h4{display:none}
+.up{display:grid;grid-template-columns:1fr 86px;grid-template-rows:auto auto 1fr;column-gap:10px;row-gap:2px;padding:9px 9px 9px 12px;border-radius:12px;background:var(--pn);border:1px solid var(--ln);border-left:3px solid var(--c);position:relative}
+.up .ut{display:flex;justify-content:space-between;align-items:center;gap:8px}.up .ut b{font-size:15px}
+.pips{display:flex;gap:3px;flex:none}.pips i{width:12px;height:6px;border-radius:2px;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff22}
+.pips i.on{background:var(--c);box-shadow:0 0 6px var(--c)}.pips i.new{animation:pip .5s ease-out}
+@keyframes pip{0%{transform:scaleY(2.4);filter:brightness(2)}}
+.pips .rep{font-size:11px;color:var(--dim)}
+.up .ud{font-size:12px;color:var(--dim);line-height:1.3}
+.up .uv{font-size:13px;font-variant-numeric:tabular-nums}.up .uv i{font-style:normal;color:var(--c);margin:0 3px}.up .uv b{color:var(--c)}
+.buy{grid-column:2;grid-row:1/4;min-height:62px;padding:4px;border-radius:11px;background:linear-gradient(#ffd34d,#e8a92a);color:#1a1000;box-shadow:0 4px 0 #7a5410,inset 0 1px 0 #fff6c8;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;transition:transform .06s,box-shadow .06s}
+.buy span{font-size:22px}.buy small{font-size:10px;letter-spacing:.1em;opacity:.8}
+.buy:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #7a5410,inset 0 1px 0 #fff6c8}
+.up.poor .buy{background:#2a2840;color:#9aa3c7;box-shadow:0 4px 0 #0b0c1c,inset 0 1px 0 #ffffff10}
+.up.poor .buy:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0c1c}
+.up.max .buy{background:transparent;color:var(--c);box-shadow:none;border:1px solid var(--c);opacity:.7}
+.up.max{opacity:.75}
+.up.got{animation:got .55s ease-out}@keyframes got{0%{box-shadow:0 0 0 2px var(--c),0 0 26px var(--c);background:var(--pn2)}}
+.nope{animation:nope .32s}@keyframes nope{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.wallet.nope{border-color:var(--red)}
+.sh-foot{display:grid;grid-template-columns:auto 1fr;gap:8px;padding-top:2px}
+.sh-foot .ghost{min-height:58px;font-size:13px;padding:6px 12px;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-foot .big .k{margin-left:8px}
+@media(min-width:900px) and (orientation:landscape){
+  #shop{align-items:center;padding:24px}
+  .shopc{max-width:1120px;max-height:min(100%,820px)}
+  .sh-ti h2{font-size:30px}.sh-ti p{font-size:14px}.wallet{min-width:150px}.wallet b{font-size:38px}
+  .tabs{display:none}
+  .ups{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+  .ups .col{display:grid}.ups h4{display:block;margin:0 0 2px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--c);border-bottom:1px solid var(--ln);padding-bottom:6px}
+  .up:hover{background:var(--pn2)}
+  .sh-foot{grid-template-columns:auto 280px;justify-content:end}
+}
+@media(max-width:430px){#cityw>span{display:none}#hud .lbl{padding:4px 7px}}
+#mag.wide .slot{font-size:11px;padding:4px 0}#mag.wide .slot em{font-size:9px}
+@media(prefers-reduced-motion:reduce){.up.got,.pips i.new,#cr.pop,.nope{animation:none}
+.ov .card,#lock[aria-pressed=true]{animation:none}}
 @media(max-height:700px){#mag .slot,#clr{min-height:66px}.knob button{min-height:36px}#ammo button{min-height:40px}#fire{min-height:66px}}
 </style>
 </head>
@@ -129,6 +184,7 @@ td,th{border-bottom:1px solid var(--ln);padding:4px 3px;text-align:left;vertical
   <span class="lbl" id="wv">Welle 1</span>
   <div id="cityw"><span>Stadt</span><div id="city"><i></i></div></div>
   <span class="lbl" id="sc">0</span>
+  <span class="lbl" id="cr" title="Credits">0 Cr</span>
   <button id="ff" class="key" aria-pressed="false" aria-label="Zeitraffer">▶▶</button>
   <button id="pz" class="key" aria-label="Pause">II</button>
 </div>
@@ -172,6 +228,7 @@ td,th{border-bottom:1px solid var(--ln);padding:4px 3px;text-align:left;vertical
     <li><b>4. Analyse</b> (3 s) zeigt Art und Schichten, z. B. „Eis 32 t › Metall 41 t“. Am besten schon während der Aufschaltung starten.</li>
     <li><b>5. Laden:</b> Erst mit stehender Lösung kannst du laden, in der Reihenfolge, in der die Geschosse fliegen sollen (2 bis 2,5 s je Geschoss).</li>
     <li><b>6. Feuer im richtigen Moment:</b> Der Rechner zeigt, was ein Schuss <b>jetzt</b> bedeuten würde: Abfanghöhe, Flugzeit, Aufprallgeschwindigkeit und Streuung. Ob die Geschosse ihre volle Wirkung erreichen, hängt von genau diesem Moment ab (siehe Wirkungsfenster). Zu früh streut es, zu spät fallen Reste auf die Stadt.</li>
+    <li><b>Credits und Arsenal:</b> Jeder Abschuss bringt Credits, hoher Abfang mehr, Abfang unter 3 km nur die Hälfte. Nach jeder Welle kaufst du im Arsenal Upgrades für Feuerleitrechner, Geschütz und Versorgung. Käufe lassen sich bis zum Start der nächsten Welle zurücknehmen.</li>
     <li><b>Treffer</b> heißt: Der Annäherungszünder löst am Punkt der größten Annäherung aus, wenn der Abstand dort kleiner ist als Zünderradius plus Größe des Ziels. Die Streuung wächst mit der Flugzeit.</li>
   </ul>
   <h3>Wirkungsfenster</h3>
@@ -230,10 +287,18 @@ td,th{border-bottom:1px solid var(--ln);padding:4px 3px;text-align:left;vertical
   </div>
 </div></div>
 
-<div class="ov" id="wdone" hidden><div class="card">
-  <h2 id="wdt">Welle abgewehrt</h2>
-  <p id="wds"></p>
-  <div class="stack"><button id="next" class="big">Nächste Welle</button></div>
+<div class="ov" id="shop" hidden><div class="card shopc">
+  <div class="sh-head">
+    <div class="sh-ti"><small>ARSENAL</small><h2 id="wdt">Welle abgewehrt</h2><p id="wds"></p></div>
+    <div class="wallet" id="wallet"><small>Credits</small><b id="cash">0</b></div>
+  </div>
+  <div class="earn" id="earn"></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="ups" id="ups"></div>
+  <div class="sh-foot">
+    <button id="undo" class="ghost" disabled>↶ <span>Rückgängig</span></button>
+    <button id="next" class="big">Nächste Welle <span class="k">Enter</span></button>
+  </div>
 </div></div>
 
 <div class="ov" id="over" hidden><div class="card">
@@ -249,15 +314,19 @@ const cv=$('c'),cx=cv.getContext('2d');
 
 // ================= Konstanten =================
 const G=9.81, D2R=Math.PI/180;
-const AZR=12, ELR=8;            // Schwenkgeschwindigkeit in °/s
 const SALVO=.25;                // Abstand der Geschosse einer Salve in s
-const LOCKT=2;                  // Aufschaltzeit des Feuerleitrechners (später verbesserbar)
-const CALC=3;                   // Rechenzeit für eine Feuerleitlösung (später verbesserbar)
-const HOLD=15;                  // so lange hält eine Feuerleitlösung, dann ist sie verloren
+// Werte, die Upgrades verbessern. applyUp() setzt sie aus st.up (Grundwerte siehe UPG).
+let AZR=12, ELR=8;              // Schwenkgeschwindigkeit in °/s
+let LOCKT=2;                    // Aufschaltzeit des Feuerleitrechners
+let CALC=3;                     // Rechenzeit für eine Feuerleitlösung
+let HOLD=15;                    // so lange hält eine Feuerleitlösung, dann ist sie verloren
+let ANAL=3;                     // Dauer der Materialanalyse
+let MAGN=4;                     // Plätze im Magazin
+let LOADF=1, FUSEF=1;           // Faktor auf Ladezeit und Zünderradius
 const STEP=1/200;               // fester Physikschritt
 const LOW=3000;                 // unter dieser Höhe regnen Reste auf die Stadt
 const BURN=8;                   // unter 8 t verglüht ein Körper
-const SIG_A=.16, SIG_V=.005;    // Streuung: Winkel in °, Geschwindigkeit relativ
+let SIG_A=.16, SIG_V=.005;      // Streuung: Winkel in °, Geschwindigkeit relativ
 const LIM={az:[0,360],el:[5,85],v:[400,1400]};
 const AM={
   P:{n:'Penetrator',s:'PEN',fuse:150,load:2.5,c:'#d6deef'},
@@ -280,6 +349,38 @@ const TT={
   escort:{n:'Geleitschwarm',sig:'viele Echos um ein starkes Echo',desc:'Schwarm schirmt einen Metallkörper ab',rad:220,c:'#ff9d70',hy:1,mk:()=>[{k:'cloud',n:R(4,8)},{k:'metal',m:R(25,45)}]},
   mantle:{n:'Schuttkomet',sig:'diffuses Echo mit Gasschweif',desc:'Geröllmantel über Eiskern',rad:50,c:'#d8c0a0',hy:1,mk:()=>[{k:'rubble',m:R(40,60)},{k:'ice',m:R(30,55)}]}};
 function R(a,b){return Math.round(a+Math.random()*(b-a))}
+const ldT=a=>AM[a].load*LOADF, fzR=a=>Math.round(AM[a].fuse*FUSEF);
+
+// ================= Upgrades =================
+// Jede Stufe kostet mehr. v: Wert je Stufe (Index 0 = Grundwert), c: Preis für die nächste Stufe.
+const CATS={fc:{n:'Feuerleitrechner',c:'#5fe1ff'},gun:{n:'Geschütz',c:'#ffb13b'},sup:{n:'Versorgung',c:'#62f0a8'}};
+const sec=x=>f1(x)+' s';
+const UPG=[
+  {k:'lock',cat:'fc',n:'Zielerfassung',d:'Schaltet schneller auf eine Bedrohung auf.',v:[2,1.5,1,.6],c:[80,160,280],f:x=>'Aufschalten '+sec(x)},
+  {k:'calc',cat:'fc',n:'Rechenkern',d:'Berechnet die Feuerleitlösung schneller.',v:[3,2.2,1.5,.9],c:[90,180,320],f:x=>'Rechnen '+sec(x)},
+  {k:'hold',cat:'fc',n:'Lösungsspeicher',d:'Die Feuerleitlösung hält länger, bevor sie verfällt.',v:[15,19,23,28],c:[100,200,340],f:x=>'Lösung hält '+x+' s'},
+  {k:'anal',cat:'fc',n:'Spektrometer',d:'Analysiert das Material schneller.',v:[3,2,1.2,.6],c:[60,130,240],f:x=>'Analyse '+sec(x)},
+  {k:'load',cat:'gun',n:'Ladeautomat',d:'Jedes Geschoss ist schneller geladen.',v:[1,.85,.72,.6],c:[110,220,380],f:x=>'Laden '+f1(2*x)+'–'+f1(2.5*x)+' s'},
+  {k:'slew',cat:'gun',n:'Richtantrieb',d:'Das Rohr schwenkt schneller auf die Lösung.',v:[1,1.3,1.65,2],c:[70,150,260],f:x=>'Schwenken '+Math.round(12*x)+' °/s'},
+  {k:'stab',cat:'gun',n:'Rohrstabilisierung',d:'Weniger Streuung, vor allem bei hohem Abfang.',v:[1,.8,.62,.45],c:[120,240,400],f:x=>'Streuung '+Math.round(x*100)+' %'},
+  {k:'vmax',cat:'gun',n:'Verstärkte Treibladung',d:'Mehr Mündungsgeschwindigkeit: weiter, schneller, mehr Aufprall.',v:[1400,1550,1700,1850],c:[100,210,360],f:x=>'v₀ bis '+x+' m/s'},
+  {k:'mag',cat:'gun',n:'Magazinerweiterung',d:'Ein Platz mehr für längere Salven.',v:[4,5,6],c:[260,520],f:x=>x+' Plätze'},
+  {k:'fuse',cat:'sup',n:'Annäherungszünder',d:'Größerer Zünderradius für alle Geschosse.',v:[1,1.15,1.3],c:[120,260],f:x=>'Zünder +'+Math.round((x-1)*100)+' %'},
+  {k:'stock',cat:'sup',n:'Munitionslager',d:'Jede Welle ein Geschoss mehr von jeder Sorte.',v:[0,1,2,3],c:[80,170,300],f:x=>'+'+x+' je Sorte'},
+  {k:'rep',cat:'sup',n:'Stadt reparieren',d:'Stellt 20 % der Stadtstruktur wieder her. Wird jedes Mal teurer.',rep:1}];
+const UK=Object.fromEntries(UPG.map(u=>[u.k,u]));
+const ulv=k=>st.up[k]||0, UV=k=>UK[k].v[ulv(k)];
+const repCost=()=>50+30*st.repN;
+// Preis der nächsten Stufe, null wenn ausgebaut oder nicht nötig
+const upCost=u=>u.rep?(st.city>=99.5?null:repCost()):ulv(u.k)>=u.c.length?null:u.c[ulv(u.k)];
+function applyUp(){
+  LOCKT=UV('lock');CALC=UV('calc');HOLD=UV('hold');ANAL=UV('anal');LOADF=UV('load');
+  AZR=12*UV('slew');ELR=8*UV('slew');SIG_A=.16*UV('stab');SIG_V=.005*UV('stab');
+  LIM.v[1]=UV('vmax');MAGN=UV('mag');FUSEF=UV('fuse');
+}
+// Credits pro Abschuss: Grundwert je Bedrohung, Bonus für hohen Abfang, halbiert bei Abfang unter 3 km
+const BOUNTY={metal:50,rubble:50,ice:50,swarm:60,drone:60};
+const bounty=(th,alt)=>Math.round(((TT[th.type].hy?90:BOUNTY[th.type])+2*Math.max(0,alt-LOW)/1000)*(alt<LOW?.5:1));
 // Wirkungstabelle je Schicht (auch für die Anleitung)
 const CODEX={
   metal:{P:'−25 t ×A',S:'prallt ab',F:'prallt ab',T:'−8 t ×H',E:'–'},
@@ -338,13 +439,18 @@ const SFX={
   sol:()=>{tone(1500,1500,.06,'triangle',.07);tone(2000,2000,.08,'triangle',.07,.07);buzz([8,40,8])},
   lost:()=>{tone(500,300,.15,'triangle',.05);buzz(10)},
   scan:()=>{tone(1000,2400,.25,'sine',.05)},
+  coin:(d=0)=>{tone(1320,1320,.07,'triangle',.07,d);tone(1980,1980,.16,'triangle',.06,d+.06)},
+  buy:()=>{noise(.07,.22,3200);tone(260,180,.07,'square',.07);tone(1320,1320,.06,'triangle',.07,.05);tone(1760,1760,.07,'triangle',.07,.1);tone(2640,2640,.16,'triangle',.05,.15);buzz([14,30,22])},
+  deny:()=>{tone(220,150,.16,'square',.06);tone(180,120,.16,'square',.05,.09);buzz([40,40,40])},
+  undo:()=>{tone(1400,700,.12,'triangle',.06);buzz(16)},
+  tab:()=>{tone(1100,1100,.02,'square',.03);buzz(6)},
   done:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,'triangle',.1,i*.11));buzz([30,60,30])},
 };
 
 // ================= Zustand =================
 let st=null;
 function fresh(){return{
-  t:0,run:false,wave:0,city:100,score:0,
+  t:0,run:false,wave:0,city:100,score:0,cash:0,up:{},repN:0,buys:[],earnK:0,
   set:{az:0,el:45,v:1100},gun:{az:0,el:45},recoil:0,
   mag:[],stock:{P:0,S:0,F:0,T:0,E:0},used:0,
   th:[],sh:[],q:[],fx:[],txt:[],
@@ -419,6 +525,8 @@ function kill(th,alt,before){
   let pts=100+(TT[th.type].hy?60:0)+Math.round(Math.max(0,alt-LOW)/100);
   if(alt<LOW){const d=before*.5;hurt(d);float(pos(th,st.t),'Reste fallen: −'+Math.round(d),'#ff5a4e');pts=40}
   st.score+=pts;SFX.kill();
+  const cr=bounty(th,alt);st.cash+=cr;st.earnK+=cr;st.crPop=1;
+  float([...pos(th,st.t).slice(0,2),pos(th,st.t)[2]-400],'+'+cr+' Cr','#ffd34d');SFX.coin(.25);
   if(st.sel===th)st.sel=live()[0]||null;
 }
 function hurt(d){st.city=Math.max(0,st.city-d);st.shake=Math.min(1,st.shake+d/30);st.flash=Math.min(1,st.flash+d/40)}
@@ -445,17 +553,19 @@ const RECIPE={metal:{P:3,T:1},rubble:{S:2,F:2},ice:{T:3,S:1},swarm:{F:4,S:1},dro
 function startWave(){
   st.wave++;const def=waveDef(st.wave);st.spawns=def.map(d=>({...d,at:st.t+d.at}));
   const s={P:1,S:1,F:1,T:1,E:0};for(const d of def)for(const k in RECIPE[d.type])s[k]+=RECIPE[d.type][k];
-  for(const k of AK)st.stock[k]=s[k];
+  for(const k of AK)st.stock[k]=s[k]+UV('stock');
   for(const sl of st.mag)st.stock[sl.a]=Math.max(st.stock[sl.a],0);
-  st.used=0;st.killed=0;st.total=0;st.waveEnd=null;st.city0=st.city;
+  st.used=0;st.killed=0;st.total=0;st.waveEnd=null;st.city0=st.city;st.earnK=0;st.buys=[];
   buildAmmo();
 }
 function waveDone(){
-  const left=AK.reduce((a,k)=>a+st.stock[k],0)+st.mag.length,bonus=left*10+Math.round(st.city-st.city0+0)*0;
+  const left=AK.reduce((a,k)=>a+st.stock[k],0)+st.mag.length,bonus=left*10;
   st.score+=bonus;st.run=false;SFX.done();
-  $('wdt').textContent='Welle '+st.wave+' abgewehrt';
-  $('wds').innerHTML=`Zerstört: ${st.killed} von ${st.total}<br>Stadt: ${Math.round(st.city)} %<br>Geschosse verbraucht: ${st.used}<br>Effizienzbonus: +${bonus}<br><b>${st.score} Punkte</b>`;
-  show('wdone');
+  // Abrechnung: Abschüsse (schon gutgeschrieben), Wellenprämie, Restmunition, unversehrte Stadt
+  const ln=[['Abschüsse',st.earnK],['Wellenprämie',20+5*st.wave],['Restmunition ('+left+' × 3)',left*3]];
+  if(st.city>=st.city0-.01)ln.push(['Stadt unversehrt',30]);
+  for(const l of ln.slice(1))st.cash+=l[1];
+  openShop(ln);
 }
 
 // ================= Feuerleitrechner =================
@@ -514,7 +624,7 @@ function missNow(th){
 }
 function readyIn(){
   const sl=Math.max(Math.abs(adiff(st.set.az,st.gun.az))/AZR,Math.abs(st.set.el-st.gun.el)/ELR);
-  let ld=0;for(const s of st.mag)ld+=(1-s.p)*AM[s.a].load;
+  let ld=0;for(const s of st.mag)ld+=(1-s.p)*ldT(s.a);
   return Math.max(sl,ld);
 }
 const loaded=()=>{let n=0;for(const s of st.mag){if(s.p<1)break;n++}return n};
@@ -554,7 +664,7 @@ function step(dt){
   st.gun.az=norm(st.gun.az+clamp(da,-AZR*dt,AZR*dt));st.gun.el+=clamp(de,-ELR*dt,ELR*dt);
   if(was&&!st.lock?.sol&&Math.abs(adiff(st.set.az,st.gun.az))+Math.abs(st.set.el-st.gun.el)<=.001)SFX.stop();
   // Laden: immer der erste nicht geladene Platz
-  for(const s of st.mag)if(s.p<1){s.p=Math.min(1,s.p+dt/AM[s.a].load);if(s.p>=1){SFX.load();st.recoil=Math.max(st.recoil,.25)}break}
+  for(const s of st.mag)if(s.p<1){s.p=Math.min(1,s.p+dt/ldT(s.a));if(s.p>=1){SFX.load();st.recoil=Math.max(st.recoil,.25)}break}
   // Salve (bei gehaltener Lösung erst, wenn das Rohr ausgerichtet ist)
   if(st.pend){if(!solved()||!loaded())st.pend=false;else if(slew()<.01){st.pend=false;fireSalvo(st.t)}}
   while(st.q.length&&st.q[0].at<=st.t)launch(st.q.shift().a);
@@ -571,11 +681,11 @@ function step(dt){
       // Annäherungszünder: löst am Punkt der größten Annäherung aus, sobald der Abstand wieder wächst.
       // So bleibt die Reihenfolge der Salve erhalten, auch wenn Zünderradien verschieden groß sind.
       const d=Math.hypot(P[0]-S[0],P[1]-S[1],P[2]-S[2]),pd=s.pd[th.L];s.pd[th.L]=d;
-      if(pd!==undefined&&d>pd&&pd<AM[s.a].fuse+radius(th)){
+      if(pd!==undefined&&d>pd&&pd<fzR(s.a)+radius(th)){
         s.dead=true;th.hit=1;
         const tau=st.t-s.tl,vs=[s.v*s.ce*s.sa,s.v*s.ce*s.ca,s.v*s.se-G*tau];
         const msg=effect(th,s.a,P[2],{vrel:Math.hypot(vs[0]-th.V[0],vs[1]-th.V[1],vs[2]-th.V[2]),tau});
-        st.fx.push({k:'burst',p:S,t0:st.t,c:AM[s.a].c,R:AM[s.a].fuse});
+        st.fx.push({k:'burst',p:S,t0:st.t,c:AM[s.a].c,R:fzR(s.a)});
         float(P,AM[s.a].s+': '+msg,th.dead?'#62f0a8':AM[s.a].c);
         SFX.burst(dist(S));if(!th.dead)SFX.hit();
         break;
@@ -785,7 +895,7 @@ function drawSky(){
     const s=FC.sol,sa=Math.sin(st.set.az*D2R),ca=Math.cos(st.set.az*D2R),se=Math.sin(st.set.el*D2R),ce=Math.cos(st.set.el*D2R),v=st.set.v;
     cx.fillStyle='#ffb13bcc';
     for(let tau=1;tau<s.tau;tau+=1){const h=v*ce*tau,p=prjP([h*sa,h*ca,v*se*tau-G/2*tau*tau]);cx.beginPath();cx.arc(p[0],p[1],tau%5?1.6:2.6,0,7);cx.fill()}
-    const pS=prjP(s.S),pP=prjP(s.P),fr=Math.max(7,Math.atan(AM[FC.a].fuse/dist(s.S))/D2R*K);
+    const pS=prjP(s.S),pP=prjP(s.P),fr=Math.max(7,Math.atan(fzR(FC.a)/dist(s.S))/D2R*K);
     cx.strokeStyle=FC.ok?'#62f0a8':'#ffb13b';cx.lineWidth=1.5;cx.setLineDash([4,3]);cx.beginPath();cx.arc(pS[0],pS[1],fr,0,7);cx.stroke();cx.setLineDash([]);
     cx.strokeStyle='#ff5a4e';cx.beginPath();cx.arc(pP[0],pP[1],5,0,7);cx.stroke();
     cx.strokeStyle='#ffffff55';cx.beginPath();cx.moveTo(pS[0],pS[1]);cx.lineTo(pP[0],pP[1]);cx.stroke();
@@ -892,7 +1002,7 @@ function drawProfile(){
     for(let tau=0;;tau+=.25){const r=v*ce*tau,z=v*se*tau-G/2*tau*tau;if(z<0||r>RX||tau>200)break;tau?cx.lineTo(X(r),Y(z)):cx.moveTo(X(r),Y(z))}cx.stroke();
     cx.fillStyle='#ffb13b';for(let tau=2;;tau+=2){const r=v*ce*tau,z=v*se*tau-G/2*tau*tau;if(z<0||r>RX)break;cx.fillRect(X(r)-1.5,Y(z)-1.5,3,3)}}
   // Abfangpunkt
-  if(th&&FC.sol){const s=FC.sol,x=X(Math.hypot(s.S[0],s.S[1])),y=Y(s.S[2]),rr=Math.max(5,AM[FC.a].fuse/RX*(W-42));
+  if(th&&FC.sol){const s=FC.sol,x=X(Math.hypot(s.S[0],s.S[1])),y=Y(s.S[2]),rr=Math.max(5,fzR(FC.a)/RX*(W-42));
     cx.strokeStyle=FC.ok?'#62f0a8':'#ffb13b';cx.lineWidth=1.6;cx.beginPath();cx.arc(x,y,rr,0,7);cx.stroke();
     cx.fillStyle=FC.ok?'#62f0a8':'#ffb13b';cx.font='700 11px "Chakra Petch",sans-serif';cx.textAlign=x>W-110?'right':'left';
     cx.fillText(km(s.S[2])+(s.tf-st.t<.5?' · bei Schuss jetzt':' · T−'+(s.tf-st.t).toFixed(0)+' s'),x+(x>W-110?-10:10),y-8)}
@@ -908,12 +1018,13 @@ function buildAmmo(){
   $('ammo').innerHTML=AK.map(k=>`<button class="key" data-a="${k}" style="--c:${AM[k].c}">${AM[k].n}<small id="st-${k}"></small><span class="k">${AK.indexOf(k)+1}</span></button>`).join('');
   syncAmmo();
 }
-function syncAmmo(){for(const k of AK){const b=$('ammo').querySelector(`[data-a=${k}]`);if(!b)continue;b.querySelector('small').textContent=st.stock[k]+' auf Lager';b.disabled=!solved()||!st.stock[k]||st.mag.length>=4}}
+function syncAmmo(){for(const k of AK){const b=$('ammo').querySelector(`[data-a=${k}]`);if(!b)continue;b.querySelector('small').textContent=st.stock[k]+' auf Lager';b.disabled=!solved()||!st.stock[k]||st.mag.length>=MAGN}}
 $('ammo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!st.run)return;const a=b.dataset.a;
-  if(!solved()||!st.stock[a]||st.mag.length>=4){SFX.lost();return}
+  if(!solved()||!st.stock[a]||st.mag.length>=MAGN){SFX.lost();return}
   st.stock[a]--;st.mag.push({a,p:0});SFX.insert();buildMag()});
 function buildMag(){
-  let h='';for(let i=0;i<4;i++){const s=st.mag[i];
+  $('mag').style.gridTemplateColumns=`repeat(${MAGN},1fr) 34px`;$('mag').classList.toggle('wide',MAGN>4);
+  let h='';for(let i=0;i<MAGN;i++){const s=st.mag[i];
     h+=s?`<button class="slot f" data-i="${i}" style="--c:${AM[s.a].c}" aria-label="Platz ${i+1}: ${AM[s.a].n}, antippen zum Entladen"><span class="n">${i+1}</span><i id="mp${i}"></i><span>${AM[s.a].s}</span><em id="ml${i}"></em></button>`
         :`<button class="slot" data-i="${i}" aria-label="Platz ${i+1} leer"><span class="n">${i+1}</span><span>leer</span></button>`}
   h+=`<button id="clr" class="key" aria-label="Magazin leeren">⨯</button>`;
@@ -952,7 +1063,7 @@ cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.
   if(bestT){st.sel=bestT;setLock(bestT);SFX.key()}});
 
 $('thr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=st.th.find(t=>String(t.id)===b.dataset.id);if(t&&!t.dead){st.sel=t;setLock(t);SFX.key()}});
-$('an').onclick=()=>{const t=st.sel;if(!st.run||!t||t.dead||t.known||st.anal){SFX.lost();return}st.anal={th:t,until:st.t+3,t0:st.t};SFX.key()};
+$('an').onclick=()=>{const t=st.sel;if(!st.run||!t||t.dead||t.known||st.anal){SFX.lost();return}st.anal={th:t,until:st.t+ANAL,t0:st.t};SFX.key()};
 $('fire').onclick=()=>{if(!st.run||st.q.length)return;audio();
   // Bei gehaltener Lösung wartet der Schuss, bis das Rohr ausgerichtet ist
   if(!loaded()){SFX.lost();return}
@@ -966,7 +1077,8 @@ $('ff').onclick=()=>{if(!st.run)return;st.ff=!st.ff;SFX.key()};
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key;
-  if(!st?.run){if((k==='Escape'||k==='p')&&!$('pause').hidden){e.preventDefault();$('b-res').onclick()}return}
+  if(!st?.run){if((k==='Escape'||k==='p')&&!$('pause').hidden){e.preventDefault();$('b-res').onclick()}
+    else if(!$('shop').hidden)shopKey(e);return}
   audio();let hit=true;
   if(k===' ')$('fire').onclick();
   else if(k==='a'||k==='A')$('an').onclick();
@@ -983,7 +1095,8 @@ addEventListener('keydown',e=>{
 });
 
 function ui(){
-  setTxt($('wv'),'Welle '+st.wave);setTxt($('sc'),String(st.score));
+  setTxt($('wv'),'Welle '+st.wave);setTxt($('sc'),String(st.score));setTxt($('cr'),st.cash+' Cr');
+  if(st.crPop){$('cr').classList.remove('pop');void $('cr').offsetWidth;$('cr').classList.add('pop');st.crPop=0}
   const ci=$('city').firstElementChild,cw=Math.round(st.city)+'%';if(ci.style.width!==cw){ci.style.width=cw;ci.style.background=st.city>60?'var(--ok)':st.city>30?'var(--acc)':'var(--red)'}
   $('ff').setAttribute('aria-pressed',st.ff);
   // Bedrohungskarten
@@ -998,7 +1111,7 @@ function ui(){
     setTxt($('ti'),what+`<span>Peilung ${Math.round(azOf(P))}° · Höhe ${km(P[2])} · Entf. ${km(dist(P))}</span>`);
   }else setTxt($('ti'),'<span class="dim">Keine Bedrohung gewählt</span>');
   $('an').disabled=!t||t.known||!!st.anal;
-  $('an').firstElementChild.style.width=st.anal?((st.t-st.anal.t0)/3*100)+'%':'0';
+  $('an').firstElementChild.style.width=st.anal?((st.t-st.anal.t0)/ANAL*100)+'%':'0';
   // Treibladung und Lösungstaste
   setTxt($('kv2'),Math.round(st.set.v)+' m/s');
   syncMag();syncAmmo();
@@ -1019,7 +1132,7 @@ function ui(){
   else{FC.ok=true;const P=pos(Lk.th,st.t+.1+Lk.tau);FC.sol={S:P,P,tau:Lk.tau,tf:st.t};
     fc=`<div class="l1 ${Lk.until-st.t<5?'warn':'ok'}">LÖSUNG · ${Lk.th.L} · Feuer frei · noch ${f1(Lk.until-st.t)} s</div>`+
        `<div>Schuss jetzt: Abfang in <b>${km(Lk.alt)}</b> · Flugzeit <b>${f1(Lk.tau)} s</b></div>`+
-       `<div>Aufprall <b>${Math.round(Lk.vrel)} m/s</b> · Streuung <b>±${Math.round(Lk.spread)} m</b>${st.mag.length?' · Zünder '+AM[FC.a].s+' '+AM[FC.a].fuse+' m':''}${Lk.alt<LOW?' <span class="bad">· unter 3 km!</span>':''}</div>`;}
+       `<div>Aufprall <b>${Math.round(Lk.vrel)} m/s</b> · Streuung <b>±${Math.round(Lk.spread)} m</b>${st.mag.length?' · Zünder '+AM[FC.a].s+' '+fzR(FC.a)+' m':''}${Lk.alt<LOW?' <span class="bad">· unter 3 km!</span>':''}</div>`;}
   if(Lk&&Lk.th!==t&&t)fc+=`<div class="dim">Gewählt: ${t.L} · Rechner bleibt auf ${Lk.th.L}</div>`;
   st.solOk=FC.ok;
   setTxt($('fc'),fc);
@@ -1052,18 +1165,81 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 
+// ================= Arsenal (Upgrade-Shop zwischen den Wellen) =================
+let shopCat='fc',shopFocus=0;
+function openShop(lines){
+  $('wdt').textContent='Welle '+st.wave+' abgewehrt';
+  $('wds').textContent=`Zerstört ${st.killed} von ${st.total} · Stadt ${Math.round(st.city)} % · ${st.score} Punkte`;
+  $('earn').innerHTML=lines.map(l=>`<span>${l[0]}<b>+${l[1]}</b></span>`).join('');
+  shopCat='fc';shopFocus=0;renderShop(true);show('shop');
+  // Kassensturz: Credits zählen hoch
+  tweenCash(st.cash-lines.reduce((a,l)=>a+l[1],0),st.cash,700);
+}
+let cashT=null;
+function tweenCash(a,b,ms){cancelAnimationFrame(cashT);const t0=performance.now(),el=$('cash');let lastV=a;
+  const f=now=>{const k=Math.min(1,(now-t0)/ms),v=Math.round(a+(b-a)*(1-(1-k)**3));el.textContent=v;
+    if(b>a&&v!==lastV&&v%5===0)tone(1800+v%40*10,1800,.015,'square',.015);lastV=v;if(k<1)cashT=requestAnimationFrame(f)};cashT=requestAnimationFrame(f)}
+function upView(u){
+  const c=upCost(u),lv=u.rep?0:ulv(u.k),max=u.rep?0:u.c.length;
+  let val;
+  if(u.rep){const now=Math.round(st.city),nx=Math.min(100,now+20);val=c===null?'Stadt intakt':`Stadt ${now} % <i>›</i> <b>${nx} %</b>`}
+  else val=c===null?`<b>${u.f(u.v[lv])}</b>`:`${u.f(u.v[lv])} <i>›</i> <b>${u.f(u.v[lv+1]).replace(/^[^0-9+]+/,'')}</b>`;
+  const pips=u.rep?`<span class="rep">${st.repN?st.repN+'× repariert':''}</span>`:Array.from({length:max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('');
+  const st_=c===null?'max':c>st.cash?'poor':'ok';
+  return{c,val,pips,st_};
+}
+function renderShop(full){
+  $('cash').textContent=st.cash;
+  $('tabs').innerHTML=Object.keys(CATS).map(k=>{const n=UPG.filter(u=>u.cat===k&&upCost(u)!==null&&upCost(u)<=st.cash).length;
+    return`<button role="tab" data-c="${k}" aria-selected="${k===shopCat}" style="--c:${CATS[k].c}">${CATS[k].n}${n?`<em>${n}</em>`:''}</button>`}).join('');
+  let h='';
+  for(const k of Object.keys(CATS)){
+    h+=`<section class="col${k===shopCat?' cur':''}" style="--c:${CATS[k].c}"><h4>${CATS[k].n}</h4>`;
+    for(const u of UPG.filter(u=>u.cat===k)){const v=upView(u);
+      h+=`<div class="up ${v.st_}" data-k="${u.k}"><div class="ut"><b>${u.n}</b><span class="pips">${v.pips}</span></div>`+
+        `<div class="ud">${u.d}</div><div class="uv">${v.val}</div>`+
+        `<button class="buy" data-k="${u.k}" ${v.c===null?'disabled':''} aria-label="${u.n} kaufen">${v.c===null?(u.rep?'–':'MAX'):`<span>${v.c}</span><small>Cr</small>`}</button></div>`}
+    h+='</section>'}
+  $('ups').innerHTML=h;
+  $('undo').disabled=!st.buys.length;
+  const last=st.buys[st.buys.length-1];$('undo').lastElementChild.textContent=last?'Rückgängig: '+UK[last.k].n:'Rückgängig';
+}
+function buy(k,el){
+  const u=UK[k],c=upCost(u);if(c===null)return;
+  const card=$('ups').querySelector(`.up[data-k=${k}]`);
+  if(c>st.cash){SFX.deny();for(const x of[card,$('wallet')]){x.classList.remove('nope');void x.offsetWidth;x.classList.add('nope');x.addEventListener('animationend',()=>x.classList.remove('nope'),{once:true})}return}
+  const before=st.cash;st.cash-=c;
+  if(u.rep){const h=Math.min(20,100-st.city);st.city+=h;st.repN++;st.buys.push({k,c,h})}
+  else{st.up[k]=ulv(k)+1;st.buys.push({k,c})}
+  applyUp();SFX.buy();renderShop();tweenCash(before,st.cash,320);
+  const nc=$('ups').querySelector(`.up[data-k=${k}]`);nc.classList.add('got');
+  const pip=nc.querySelectorAll('.pips i.on');pip[pip.length-1]?.classList.add('new');
+  if(k==='mag')buildMag();
+}
+function undoBuy(){const b=st.buys.pop();if(!b)return;const before=st.cash;st.cash+=b.c;
+  if(b.h!==undefined){st.city-=b.h;st.repN--}else st.up[b.k]--;
+  applyUp();SFX.undo();renderShop();tweenCash(before,st.cash,320);if(b.k==='mag')buildMag()}
+$('ups').addEventListener('click',e=>{const b=e.target.closest('.buy');if(b){audio();buy(b.dataset.k,b)}});
+$('ups').addEventListener('pointerdown',e=>{if(e.target.closest('.buy:not(:disabled)'))buzz(6)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c===shopCat)return;shopCat=b.dataset.c;SFX.tab();renderShop();$('ups').scrollTop=0});
+$('undo').onclick=undoBuy;
+function shopKey(e){const k=e.key;
+  if(k==='Enter'){e.preventDefault();$('next').onclick()}
+  else if((k==='z'||k==='Z'||k==='Backspace')){e.preventDefault();undoBuy()}
+}
+
 // ================= Menüs =================
-const OVS=['menu','how','opt','inst','pause','wdone','over'];
+const OVS=['menu','how','opt','inst','pause','shop','over'];
 let from='menu';
 function show(id){for(const o of OVS)$(o).hidden=o!==id;const m=['menu','how','opt','inst'].includes(id)&&!st?.run&&from==='menu';
   $('pan').style.visibility=$('hud').style.visibility=(['menu','opt','inst'].includes(id)||id==='how'&&from==='menu')?'hidden':'visible';setTimeout(resize,30)}
 function toMenu(){st=fresh();$('best').textContent=best?'Rekord: '+best+' Punkte':'';from='menu';show('menu')}
-function begin(){audio();st=fresh();buildAmmo();buildMag();startWave();st.run=true;show(null);setTimeout(resize,40)}
+function begin(){audio();st=fresh();applyUp();buildAmmo();buildMag();startWave();st.run=true;show(null);setTimeout(resize,40)}
 function gameOver(){st.run=false;st.lock=null;
   if(st.score>best){best=st.score;try{localStorage.setItem('orbitwacht2-best',best)}catch(e){}}
   $('ovt').textContent='Welle '+st.wave+' · '+st.score+' Punkte · Rekord '+best;show('over')}
 $('go').onclick=begin;$('again').onclick=begin;$('b-rst').onclick=begin;
-$('next').onclick=()=>{audio();startWave();buildMag();st.run=true;show(null)};
+$('next').onclick=()=>{audio();SFX.key();applyUp();st.set.v=Math.min(st.set.v,LIM.v[1]);startWave();buildMag();st.run=true;show(null)};
 $('b-how').onclick=()=>{from='menu';show('how')};
 $('b-phow').onclick=()=>{from='pause';show('how')};
 $('b-opt').onclick=()=>{from='menu';show('opt')};
@@ -1095,7 +1271,7 @@ $('b-inst').onclick=async()=>{
 };
 if('serviceWorker' in navigator&&location.protocol==='https:')try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
-window.OW={get st(){return st},get dims(){return {W,H,SKY,PT,DESK,cw:cv.clientWidth,bw:cv.width,ok:SPR.ok}},setLock,solved,lockReady,aimAt,solve,step,readyIn,fireSalvo,begin,ui,FC,AM,TT,spawn,pos,effect};
+window.OW={get st(){return st},openShop,applyUp,UPG,get dims(){return {W,H,SKY,PT,DESK,cw:cv.clientWidth,bw:cv.width,ok:SPR.ok}},setLock,solved,lockReady,aimAt,solve,step,readyIn,fireSalvo,begin,ui,FC,AM,TT,spawn,pos,effect};
 resize();toMenu();requestAnimationFrame(frame);
 }
 </script>
