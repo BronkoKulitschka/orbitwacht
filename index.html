@@ -632,7 +632,7 @@ function drawCannon(){
   else f=Math.floor(st.t*fps*.6)%6;
   // Ganzzahlige Skalierung für scharfe Pixel
   // Skalierung auf ganze Gerätepixel gerundet, damit die Pixel scharf bleiben
-  const target=Math.min(W*.3,SKY*.36,170),sc=Math.max(.5,Math.round(target/SPR.fh*DPR)/DPR),dw=SPR.fw*sc,dh=SPR.fh*sc;
+  const target=DESK?Math.min(W*.3,SKY*.36,170):Math.min(W*.1,SKY*.12,57),sc=Math.max(.2,Math.round(target/SPR.fh*DPR)/DPR),dw=SPR.fw*sc,dh=SPR.fh*sc;
   cx.imageSmoothingEnabled=false;
   cx.drawImage(SPR.img,f*SPR.fw,row*SPR.fh,SPR.fw,SPR.fh,Math.round(W-dw*.96),Math.round(SKY-dh+2),dw,dh);
   cx.imageSmoothingEnabled=true;
