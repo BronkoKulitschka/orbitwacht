@@ -24,7 +24,7 @@ Inspiration (nur Mechanik und Perspektive): Bedienpult-Simulationen mit Blick vo
 |---|---|
 | **Himmelsblick** (oben, ca. 45 %) | Blick vom Geschützstand in den Himmel, ca. 70° breit, mittig auf die aktuelle Rohrrichtung. Kompassband oben, Elevationsleiter am Rand, Fadenkreuz des Rohrs. Bedrohungen erscheinen als glühende Punkte mit Schweif, außerhalb des Blickfelds als Randpfeil mit Peilung. Die geplante Geschossbahn ist als Punktspur in den Himmel projiziert, der Abfangpunkt als Ring. Ziehen im Himmel schwenkt das Geschütz (fein). |
 | **Bahnprofil** (Mitte) | Seitenansicht: Entfernung gegen Höhe. Bahn der gewählten Bedrohung mit Zeitmarken, die Parabel deines Schusses, der Abfangpunkt mit Zünderradius. Hier sieht man, ob man hoch und früh oder tief und spät abfängt. |
-| **Pult** (unten) | Bedrohungskarten mit Analyse, Feuerleitrechner, Regler für Azimut, Elevation und Mündungsgeschwindigkeit, Munitionsvorrat, Magazin mit vier Plätzen, Lösung halten und Feuer. |
+| **Pult** (unten) | Bedrohungskarten mit Analyse, Feuerleitrechner, Regler für Azimut, Elevation und Mündungsgeschwindigkeit, Munitionsvorrat, Magazin mit vier Plätzen, Anzeige der Aufschaltung und Feuer. |
 
 ## Kernschleife (eine Bedrohung)
 
