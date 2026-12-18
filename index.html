@@ -696,15 +696,13 @@ let MZ=null;                  // Mündung der Kanone auf dem Bildschirm, wird be
  im.src=window.PROJ_SPRITE||'assets/projectiles.png'}
 
 // Bildschirmposition eines Geschosses: die ersten LAUNCH Sekunden auf einer Kurve aus der Mündung
-// (zuerst in Rohrrichtung) hin zur echten Himmelsposition, danach die Himmelsprojektion selbst.
-const SKYDIR=[-.34,-.94];      // Flugrichtung auf dem Bildschirm, sobald das Geschoss in der Tiefe verschwindet
+// hin zur echten Himmelsposition, danach die Himmelsprojektion selbst.
 function shotScr(s,t){
   const p=prjP(sPos(s,t)),a=(t-s.tl)/LAUNCH;
   if(a>=1||!MZ)return[p[0],p[1],1];
-  // Kubische Kurve: raus in Rohrrichtung, rein ins Ziel immer von unten (Richtung SKYDIR), damit die Spitze nach oben zeigt
-  const u=1-(1-a)*(1-a),L=Math.hypot(p[0]-MZ.x,p[1]-MZ.y),v=1-u,
-    ax=MZ.x+MZ.dx*L*.4,ay=MZ.y+MZ.dy*L*.4,bx=p[0]-SKYDIR[0]*L*.35,by=p[1]-SKYDIR[1]*L*.35;
-  return[v*v*v*MZ.x+3*v*v*u*ax+3*v*u*u*bx+u*u*u*p[0],v*v*v*MZ.y+3*v*v*u*ay+3*v*u*u*by+u*u*u*p[1],u];
+  // Quadratische Kurve: zuerst gerade in Rohrrichtung, dann weich in die echte (abfallende) Bahn
+  const u=1-(1-a)*(1-a),L=Math.hypot(p[0]-MZ.x,p[1]-MZ.y)*.6,qx=MZ.x+MZ.dx*L,qy=MZ.y+MZ.dy*L,v=1-u;
+  return[v*v*MZ.x+2*v*u*qx+u*u*p[0],v*v*MZ.y+2*v*u*qy+u*u*p[1],u];
 }
 // Leuchtspur je Munitionsart: Breite, Länge (Stützpunkte), Funken, Zickzack
 const TRAIL={P:{w:1.4,n:9},S:{w:2.4,n:12},F:{w:1.8,n:9,sp:1},T:{w:3,n:14},E:{w:1.8,n:8,zz:1}};
@@ -713,18 +711,18 @@ function drawShots(){
   for(const s of st.sh){
     const age=st.t-s.tl,c=AM[s.a].c,tr=TRAIL[s.a],h=shotScr(s,st.t),[x,y]=h;
     if(h[2]>=1&&!inSky(x,y,40))continue;
-    const sz=((MZ?Math.max(far,32*MZ.sc*1.3):far)*(1-h[2])+far*h[2]*clamp(1.25-dist(sPos(s,st.t))/24000,.75,1));
+    // Groß an der Mündung, schrumpft beim Wegfliegen; danach nur noch ein Leuchtpunkt
+    const near=MZ?Math.max(far,32*MZ.sc*1.3):far,small=DESK?12:10,sz=near*(1-h[2])+small*h[2];
+    const spA=clamp(1-(age-LAUNCH)/.4,0,1);
     cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';
-    // Leuchtspur
-    // Ausrichtung: beim Austritt entlang der sichtbaren Bewegung, danach eingefroren in Flugrichtung in den Himmel.
-    // (Aus Sicht der Kanone sinkt ein davonfliegendes Geschoss scheinbar ab; das soll die Spitze nicht nach unten drehen.)
-    const qa=shotScr(s,Math.max(s.tl,st.t-.03)),up=Math.atan2(SKYDIR[1],SKYDIR[0]);
-    const ang=h[2]>=.97?up:age>.03&&Math.hypot(x-qa[0],y-qa[1])>.01?Math.atan2(y-qa[1],x-qa[0]):MZ?Math.atan2(MZ.dy,MZ.dx):up;
-    const ux=Math.cos(ang),uy=Math.sin(ang),Ls=(14+46*clamp(1-(age-LAUNCH)/2.5,0,1))*(DESK?1.2:1);
+    // Ausrichtung entlang der sichtbaren Bewegung
+    const qa=shotScr(s,Math.max(s.tl,st.t-.03));
+    const ang=age>.03&&Math.hypot(x-qa[0],y-qa[1])>.01?Math.atan2(y-qa[1],x-qa[0]):MZ?Math.atan2(MZ.dy,MZ.dx):-Math.PI/2;
+    // Leuchtspur über die echten früheren Positionen: gerade aus dem Rohr, danach mit der Bahn abfallend
+    const dk=h[2]<1?.035:.15;
     let px=x,py=y;
-    for(let k=1;k<=tr.n;k++){let tk=st.t-k*.035,last=false;if(tk<=s.tl){tk=s.tl;last=true}
-      // nach dem Austritt: Leuchtspur als Strich hinter dem Geschoss, wird mit der Entfernung kürzer
-      const q=h[2]<1?shotScr(s,tk):[x-ux*Ls*k/tr.n,y-uy*Ls*k/tr.n],al=1-k/(tr.n+1);
+    for(let k=1;k<=tr.n;k++){let tk=st.t-k*dk,last=false;if(tk<=s.tl){tk=s.tl;last=true}
+      const q=shotScr(s,tk),al=1-k/(tr.n+1);
       cx.globalAlpha=al*.6;cx.strokeStyle=k<2?'#ffffff':c;cx.lineWidth=tr.w*(.5+.7*al)*(1+(1-h[2])*1.8);cx.beginPath();cx.moveTo(px,py);
       if(tr.zz){const mx=(px+q[0])/2,my=(py+q[1])/2,o=((k+Math.floor(st.t*20))%2?3:-3)*al;cx.lineTo(mx+o,my-o)}
       cx.lineTo(q[0],q[1]);cx.stroke();
@@ -733,11 +731,14 @@ function drawShots(){
     // Glühen um den Kopf
     const gr=sz*.55,gg=cx.createRadialGradient(x,y,0,x,y,gr);gg.addColorStop(0,c+'aa');gg.addColorStop(1,c+'00');
     cx.globalAlpha=1;cx.fillStyle=gg;cx.beginPath();cx.arc(x,y,gr,0,7);cx.fill();
+    // Leuchtpunkt, sobald das Sprite ausgeblendet ist
+    if(spA<1){const r=DESK?7:6,g2=cx.createRadialGradient(x,y,0,x,y,r);g2.addColorStop(0,'#ffffff');g2.addColorStop(.35,c);g2.addColorStop(1,c+'00');
+      cx.globalAlpha=1-spA;cx.fillStyle=g2;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
     cx.restore();
     // Pixel-Sprite, entlang der Flugrichtung gedreht
     const fr=(Math.floor(age*12)+s.ph)%4,row=AK.indexOf(s.a);
-    cx.save();cx.translate(x,y);cx.rotate(ang);cx.imageSmoothingEnabled=false;
-    cx.drawImage(PROJ.img,fr*fw,row*fh,fw,fh,-sz/2,-sz/2,sz,sz);cx.restore();
+    if(spA>0){cx.save();cx.globalAlpha=spA;cx.translate(x,y);cx.rotate(ang);cx.imageSmoothingEnabled=false;
+      cx.drawImage(PROJ.img,fr*fw,row*fh,fw,fh,-sz/2,-sz/2,sz,sz);cx.restore()}
     // Mündungsfunke in den ersten Augenblicken
     if(MZ&&age<.25&&PROJ.rows>5){const ms=48*MZ.sc*(1+age*2);cx.save();cx.globalAlpha=1-age/.25;cx.translate(MZ.x,MZ.y);cx.rotate(Math.atan2(MZ.dy,MZ.dx));
       cx.imageSmoothingEnabled=false;cx.drawImage(PROJ.img,Math.min(3,Math.floor(age*16))*fw,5*fh,fw,fh,-ms/2,-ms/2,ms,ms);cx.restore()}
