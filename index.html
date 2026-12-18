@@ -698,8 +698,11 @@ function step(dt){
   for(const th of st.th)th.hit=Math.max(0,th.hit-dt*2);
   st.recoil=Math.max(0,st.recoil-dt*2.2);st.shake=Math.max(0,st.shake-dt*1.6);st.flash=Math.max(0,st.flash-dt*1.2);
   if(st.city<=0&&st.run){gameOver();return}
-  if(!st.spawns.length&&!live().length&&!st.sh.length&&!st.q.length&&st.run){
-    if(st.waveEnd===null)st.waveEnd=st.t+1.5;else if(st.t>=st.waveEnd)waveDone();
+  // Welle vorbei, sobald keine Bedrohung mehr kommt oder lebt. Geschosse im Flug zählen nicht mehr:
+  // ein Fehlschuss kann bis zu 120 s steigen und fallen, darauf soll niemand warten.
+  if(!st.spawns.length&&!live().length&&st.run){
+    if(st.waveEnd===null)st.waveEnd=st.t+1.5;
+    else if(st.t>=st.waveEnd){for(const q of st.q)st.stock[q.a]++;st.q=[];st.sh=[];st.pend=false;waveDone()}
   }
 }
 function float(p,txt,c){const k=st.txt.filter(f=>st.t-f.t0<1.2).length;st.txt.push({p,txt,c,t0:st.t,k})}
