@@ -98,6 +98,27 @@ ul{text-align:left;margin:0 0 12px;padding-left:20px;font-size:14px}li{margin:4p
 table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px}
 td,th{border-bottom:1px solid var(--ln);padding:4px 3px;text-align:left;vertical-align:top}th{color:var(--acc);font-size:11.5px}
 .g{color:var(--ok)}.r{color:#ff8a7e}
+.k{display:none}
+#ptitle,#keys{display:none}
+/* Desktop: Pult als Seitenleiste rechts, Himmel und Bahnprofil links */
+@media(min-width:900px) and (orientation:landscape){
+  canvas{right:420px;width:calc(100% - 420px)}
+  #hud{right:420px}
+  #pan{left:auto;right:0;top:0;bottom:0;width:420px;max-width:none;margin:0;border-top:0;border-left:1px solid var(--ln);align-content:start;padding:14px;gap:10px;overflow-y:auto;background:linear-gradient(180deg,#0e1330,#070818)}
+  #ptitle{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;letter-spacing:.12em;font-size:12px;color:var(--dim);border-bottom:1px solid var(--ln);padding-bottom:8px}
+  #ptitle b{color:var(--acc);letter-spacing:.06em;font-size:15px}
+  #thr{flex-wrap:wrap}
+  #tinfo{height:auto;min-height:46px;font-size:13px}#tinfo div{white-space:normal}
+  #fc{height:auto;min-height:84px;font-size:13px}#fc .l1{font-size:16px}#fc div{white-space:normal}
+  .knob button{min-height:46px}#calc{min-height:70px}
+  #ammo button{min-height:52px;font-size:13px}
+  #mag .slot,#clr{min-height:104px}#fire{min-height:104px;font-size:20px}#row{grid-template-columns:1fr 130px}
+  .k{display:inline-block;font:500 10px/1 "Chakra Petch",sans-serif;padding:2px 4px;margin-left:4px;border:1px solid #ffffff40;border-radius:4px;opacity:.7;vertical-align:middle}
+  #ammo .k{margin:2px auto 0;display:table}
+  #keys{display:block;font-size:12px;color:var(--dim);line-height:1.6;border-top:1px solid var(--ln);padding-top:8px}
+  #keys kbd{font:600 11px "Chakra Petch",sans-serif;border:1px solid #ffffff40;border-radius:4px;padding:1px 5px;color:var(--ink)}
+  #tip{left:60px}
+}
 @media(prefers-reduced-motion:reduce){.ov .card,#lock[aria-pressed=true]{animation:none}}
 @media(max-height:700px){#mag .slot,#clr{min-height:66px}.knob button{min-height:36px}#ammo button{min-height:40px}#fire{min-height:66px}}
 </style>
@@ -113,18 +134,20 @@ td,th{border-bottom:1px solid var(--ln);padding:4px 3px;text-align:left;vertical
 </div>
 <div id="tip"></div>
 <div id="pan">
+  <div id="ptitle"><b>FEUERLEITSTAND</b><span>ORBITWACHT</span></div>
   <div id="thr"></div>
-  <div id="tinfo"><div id="ti"></div><button id="an" class="key">Analyse<i></i></button></div>
+  <div id="tinfo"><div id="ti"></div><button id="an" class="key">Analyse<span class="k">A</span><i></i></button></div>
   <div id="fc"></div>
   <div id="knobs">
     <div class="knob"><div class="h"><span class="t" id="kt2">TREIBLADUNG v₀</span><span class="v" id="kv2"></span></div><div class="bs"><button class="key" data-k="v" data-d="-1" aria-label="Geschwindigkeit kleiner">−</button><button class="key" data-k="v" data-d="1" aria-label="Geschwindigkeit größer">+</button></div></div>
-    <button id="calc" class="key"><span>LÖSUNG BERECHNEN</span><i></i></button>
+    <button id="calc" class="key"><span>LÖSUNG BERECHNEN</span><span class="k">L</span><i></i></button>
   </div>
   <div id="ammo"></div>
   <div id="row">
     <div id="mag"></div>
-    <div id="act"><button id="fire"><span>FEUER</span><small id="fnow"></small></button></div>
+    <div id="act"><button id="fire"><span>FEUER</span><small id="fnow"></small><span class="k">Leertaste</span></button></div>
   </div>
+  <div id="keys"><kbd>A</kbd> Analyse · <kbd>L</kbd> Lösung · <kbd>1</kbd>–<kbd>5</kbd> Geschoss laden · <kbd>⌫</kbd> Magazin leeren · <kbd>Leertaste</kbd> Feuer<br><kbd>←</kbd><kbd>→</kbd> Treibladung (mit <kbd>⇧</kbd> in großen Schritten) · <kbd>Tab</kbd> nächstes Ziel · <kbd>F</kbd> Zeitraffer · <kbd>Esc</kbd> Pause</div>
 </div>
 
 <div class="ov" id="menu"><div class="card">
@@ -572,10 +595,10 @@ function step(dt){
 function float(p,txt,c){const k=st.txt.filter(f=>st.t-f.t0<1.2).length;st.txt.push({p,txt,c,t0:st.t,k})}
 
 // ================= Layout =================
-let DPR=1,W=0,H=0,SKY=0,PRO=0,PT=0,HUD=50,K=5;
+const DESKQ='(min-width:900px) and (orientation:landscape)';let DESK=false,DPR=1,W=0,H=0,SKY=0,PRO=0,PT=0,HUD=50,K=5;
 function resize(){
-  DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
-  PT=$('pan').getBoundingClientRect().top||H*.55;
+  DPR=Math.min(2,devicePixelRatio||1);H=innerHeight;DESK=matchMedia(DESKQ).matches;W=DESK?innerWidth-420:innerWidth;cv.width=W*DPR;cv.height=H*DPR;
+  PT=DESK?H:($('pan').getBoundingClientRect().top||H*.55);
   HUD=($('hud').getBoundingClientRect().bottom||44)+2;
   PRO=clamp((PT-HUD)*.34,110,200);SKY=PT-PRO;
   K=(SKY-HUD-26)/78;            // Pixel pro Grad im Himmel
@@ -774,7 +797,7 @@ function drawProfile(){
 const FC={sol:null,ok:false,a:'P',last:0,reach:null};
 const setTxt=(el,s)=>{if(el._t!==s){el._t=s;el.innerHTML=s}};
 function buildAmmo(){
-  $('ammo').innerHTML=AK.map(k=>`<button class="key" data-a="${k}" style="--c:${AM[k].c}">${AM[k].n}<small id="st-${k}"></small></button>`).join('');
+  $('ammo').innerHTML=AK.map(k=>`<button class="key" data-a="${k}" style="--c:${AM[k].c}">${AM[k].n}<small id="st-${k}"></small><span class="k">${AK.indexOf(k)+1}</span></button>`).join('');
   syncAmmo();
 }
 function syncAmmo(){for(const k of AK){const b=$('ammo').querySelector(`[data-a=${k}]`);if(!b)continue;b.querySelector('small').textContent=st.stock[k]+' auf Lager';b.disabled=!solved()||!st.stock[k]||st.mag.length>=4}}
@@ -831,6 +854,25 @@ $('fire').onclick=()=>{if(!st.run||st.q.length)return;audio();
 const slew=()=>Math.max(Math.abs(adiff(st.set.az,st.gun.az))/AZR,Math.abs(st.set.el-st.gun.el)/ELR);
 $('calc').onclick=()=>{if(!st.run)return;audio();const L=st.lock;if(!lockReady()||L.calcAt!==null){SFX.lost();return}L.calcAt=st.t+CALC;L.c0=st.t;SFX.key()};
 $('ff').onclick=()=>{if(!st.run)return;st.ff=!st.ff;SFX.key()};
+// Tastatur (Desktop)
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(!st?.run){if((k==='Escape'||k==='p')&&!$('pause').hidden){e.preventDefault();$('b-res').onclick()}return}
+  audio();let hit=true;
+  if(k===' ')$('fire').onclick();
+  else if(k==='a'||k==='A')$('an').onclick();
+  else if(k==='l'||k==='L'||k==='Enter')$('calc').onclick();
+  else if(k>='1'&&k<='5'){const b=$('ammo').querySelector(`[data-a=${AK[+k-1]}]`);if(b&&!b.disabled)b.click();else SFX.lost()}
+  else if(k==='Backspace'||k==='Delete')$('clr')?.click();
+  else if(k==='ArrowLeft'||k==='ArrowDown'||k==='-')nudge('v',-1,e.shiftKey?2:0);
+  else if(k==='ArrowRight'||k==='ArrowUp'||k==='+'||k==='=')nudge('v',1,e.shiftKey?2:0);
+  else if(k==='Tab'){const L=live();if(L.length){const i=(L.indexOf(st.sel)+(e.shiftKey?L.length-1:1))%L.length;st.sel=L[i];setLock(L[i]);SFX.key()}}
+  else if(k==='f'||k==='F')$('ff').onclick();
+  else if(k==='Escape'||k==='p'||k==='P')$('pz').onclick();
+  else hit=false;
+  if(hit)e.preventDefault();
+});
 
 function ui(){
   setTxt($('wv'),'Welle '+st.wave);setTxt($('sc'),String(st.score));
@@ -945,7 +987,7 @@ $('b-inst').onclick=async()=>{
 };
 if('serviceWorker' in navigator&&location.protocol==='https:')try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
-window.OW={get st(){return st},setLock,solved,lockReady,aimAt,solve,step,readyIn,fireSalvo,begin,ui,FC,AM,TT,spawn,pos,effect};
+window.OW={get st(){return st},get dims(){return {W,H,SKY,PT,DESK,cw:cv.clientWidth,bw:cv.width,ok:SPR.ok}},setLock,solved,lockReady,aimAt,solve,step,readyIn,fireSalvo,begin,ui,FC,AM,TT,spawn,pos,effect};
 resize();toMenu();requestAnimationFrame(frame);
 }
 </script>
