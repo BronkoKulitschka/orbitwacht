@@ -632,7 +632,7 @@ function drawCannon(){
   else f=Math.floor(st.t*fps*.6)%6;
   // Ganzzahlige Skalierung für scharfe Pixel
   // Skalierung auf ganze Gerätepixel gerundet, damit die Pixel scharf bleiben
-  const target=DESK?Math.min(W*.3,SKY*.36,170):Math.min(W*.2,SKY*.24,114),sc=Math.max(.2,Math.round(target/SPR.fh*DPR)/DPR),dw=SPR.fw*sc,dh=SPR.fh*sc;
+  const target=DESK?Math.min(W*.34,SKY*.45,230):Math.min(W*.3,SKY*.36,150),sc=Math.max(.2,Math.round(target/SPR.fh*DPR)/DPR),dw=SPR.fw*sc,dh=SPR.fh*sc;
   const X0=Math.round(W-dw*.96),Y0=Math.round(SKY-dh+2),u=sc*SPR.fw/128;
   // Mündung im 128-px-Frame bei (17|21), Rohr zeigt nach links oben
   MZ={x:X0+17*u,y:Y0+21*u,dx:-.82,dy:-.57,sc:u};
@@ -697,11 +697,14 @@ let MZ=null;                  // Mündung der Kanone auf dem Bildschirm, wird be
 
 // Bildschirmposition eines Geschosses: die ersten LAUNCH Sekunden auf einer Kurve aus der Mündung
 // (zuerst in Rohrrichtung) hin zur echten Himmelsposition, danach die Himmelsprojektion selbst.
+const SKYDIR=[-.34,-.94];      // Flugrichtung auf dem Bildschirm, sobald das Geschoss in der Tiefe verschwindet
 function shotScr(s,t){
   const p=prjP(sPos(s,t)),a=(t-s.tl)/LAUNCH;
   if(a>=1||!MZ)return[p[0],p[1],1];
-  const u=1-(1-a)*(1-a),L=Math.hypot(p[0]-MZ.x,p[1]-MZ.y)*.45,qx=MZ.x+MZ.dx*L,qy=MZ.y+MZ.dy*L,v=1-u;
-  return[v*v*MZ.x+2*v*u*qx+u*u*p[0],v*v*MZ.y+2*v*u*qy+u*u*p[1],u];
+  // Kubische Kurve: raus in Rohrrichtung, rein ins Ziel immer von unten (Richtung SKYDIR), damit die Spitze nach oben zeigt
+  const u=1-(1-a)*(1-a),L=Math.hypot(p[0]-MZ.x,p[1]-MZ.y),v=1-u,
+    ax=MZ.x+MZ.dx*L*.4,ay=MZ.y+MZ.dy*L*.4,bx=p[0]-SKYDIR[0]*L*.35,by=p[1]-SKYDIR[1]*L*.35;
+  return[v*v*v*MZ.x+3*v*v*u*ax+3*v*u*u*bx+u*u*u*p[0],v*v*v*MZ.y+3*v*v*u*ay+3*v*u*u*by+u*u*u*p[1],u];
 }
 // Leuchtspur je Munitionsart: Breite, Länge (Stützpunkte), Funken, Zickzack
 const TRAIL={P:{w:1.4,n:9},S:{w:2.4,n:12},F:{w:1.8,n:9,sp:1},T:{w:3,n:14},E:{w:1.8,n:8,zz:1}};
@@ -715,8 +718,8 @@ function drawShots(){
     // Leuchtspur
     // Ausrichtung: beim Austritt entlang der sichtbaren Bewegung, danach eingefroren in Flugrichtung in den Himmel.
     // (Aus Sicht der Kanone sinkt ein davonfliegendes Geschoss scheinbar ab; das soll die Spitze nicht nach unten drehen.)
-    const tE=Math.min(st.t,s.tl+LAUNCH*.98),qa=shotScr(s,Math.max(s.tl,tE-.03)),qb=shotScr(s,tE);
-    const ang=age>.03&&Math.hypot(qb[0]-qa[0],qb[1]-qa[1])>.01?Math.atan2(qb[1]-qa[1],qb[0]-qa[0]):MZ?Math.atan2(MZ.dy,MZ.dx):-Math.PI/2;
+    const qa=shotScr(s,Math.max(s.tl,st.t-.03)),up=Math.atan2(SKYDIR[1],SKYDIR[0]);
+    const ang=h[2]>=.97?up:age>.03&&Math.hypot(x-qa[0],y-qa[1])>.01?Math.atan2(y-qa[1],x-qa[0]):MZ?Math.atan2(MZ.dy,MZ.dx):up;
     const ux=Math.cos(ang),uy=Math.sin(ang),Ls=(14+46*clamp(1-(age-LAUNCH)/2.5,0,1))*(DESK?1.2:1);
     let px=x,py=y;
     for(let k=1;k<=tr.n;k++){let tk=st.t-k*.035,last=false;if(tk<=s.tl){tk=s.tl;last=true}
