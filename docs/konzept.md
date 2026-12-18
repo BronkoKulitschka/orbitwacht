@@ -28,16 +28,14 @@ Inspiration (nur Mechanik und Perspektive): Bedienpult-Simulationen mit Blick vo
 
 ## Kernschleife (eine Bedrohung)
 
-1. **Warnung.** Alarm, Peilung und ungefähre Zeit bis zum Einschlag (60 bis 90 s). Auf der Karte steht nur die Radarsignatur, z. B. „starkes, scharfes Echo".
-2. **Analyse (3 s).** Klärt Art und Masse auf. Es kann immer nur eine Bedrohung gleichzeitig analysiert werden. Man kann auch ohne Analyse schießen, wenn man der Signatur vertraut.
-3. **Munition planen.** Geschosse ins Magazin laden, in der Reihenfolge, in der sie fliegen sollen. Jedes Geschoss braucht 2 bis 2,5 s zum Laden. Der Vorrat pro Welle ist knapp.
-4. **Geschütz einstellen.** Azimut, Elevation und Mündungsgeschwindigkeit. Der Feuerleitrechner zeigt laufend:
-   - **Fehlabstand** am bestmöglichen Abfangpunkt, aufgeteilt in Seite (links/rechts) und Höhe (über/unter der Bahn),
-   - **Feuerzeitpunkt** („Feuer in 14,2 s"), Flugzeit, Abfanghöhe,
-   - **Streuung** (wächst mit der Flugzeit),
-   - ob das Geschütz bis dahin **bereit** ist (Schwenken plus Laden).
-5. **Lösung halten und feuern.** Ergibt die Einstellung eine Lösung (Fehlabstand im Zünderradius), kann der Spieler sie festhalten. Das Geschütz führt dann 15 s lang selbst nach, und jeder Schuss in dieser Zeit trifft, sofern das Ziel in Reichweite der eingestellten v₀ ist. Danach geht die Lösung verloren, und es muss neu eingestellt werden. Ein Griff an die Regler oder ein Zielwechsel gibt sie sofort auf. So bleibt das Einstellen die eigentliche Arbeit, das Timing ist kein Reaktionstest, und mehrere Ziele lassen sich nacheinander abarbeiten: einstellen, halten, feuern, nachladen, nächstes Ziel. Die Feuer-Taste zeigt jederzeit, wie weit ein Schuss jetzt danebenginge. Bei gehaltener Lösung wartet sie, bis das Rohr ausgerichtet ist.
-6. **Wirkung.** Der Annäherungszünder löst aus, wenn das Geschoss nah genug am Ziel ist (Zünderradius je Munition). Danach wird neu bewertet: Was ist übrig? Reicht eine zweite Salve?
+1. **Warnung.** Alarm, Peilung und Zeit bis zum Einschlag (60 bis 95 s). Auf der Karte steht nur die Radarsignatur, z. B. „starkes Echo unter Gasschweif".
+2. **Analyse (3 s).** Klärt Art und Schichten auf, z. B. „Eis 32 t › Metall 41 t". Es läuft immer nur eine Analyse.
+3. **Geschütz einstellen.** Azimut, Elevation und Mündungsgeschwindigkeit von Hand. Der Feuerleitrechner zeigt laufend den Fehlabstand am besten Abfangpunkt, wo das Ziel liegt (links/rechts, höher/tiefer), Abfanghöhe, Flugzeit und Streuung.
+4. **Aufschaltung.** Liegt der Fehlabstand in der Toleranz (120 m), ist das Ziel analysiert und mit der eingestellten v₀ erreichbar, schaltet der Rechner automatisch auf. Er führt das Geschütz nun selbst nach. Die Regler sind gesperrt. Die Aufschaltung hält 14 s.
+5. **Laden unter Druck.** Erst jetzt lassen sich Geschosse laden, in der Reihenfolge, in der sie fliegen sollen (2 bis 2,5 s je Geschoss, 4 Plätze). Läuft die Aufschaltung ab, wird das Magazin entladen und die Analyse geht verloren. Es geht wieder bei Schritt 2 los. Das zwingt dazu, die Munitionsfolge schon während des Einstellens im Kopf zu planen.
+6. **Feuern.** Von Hand. Die Salve fliegt mit 0,25 s Abstand. Ob sie wirkt, hängt allein an der Munitionswahl. Reicht eine Salve nicht, kann man in der Restzeit nachladen oder später neu aufschalten.
+
+Während eine Aufschaltung läuft, kann man schon die nächste Bedrohung analysieren. „Freigeben" beendet sie von Hand (Magazin wird entladen, die Analyse bleibt).
 
 ### Die eigentliche Abwägung beim Einstellen
 
@@ -57,32 +55,42 @@ Bei fast jeder Kombination aus Elevation und Geschwindigkeit gibt es einen Punkt
 | **Thermit** | 170 m | 2,0 s | Brandladung. Schmilzt Eis in Massen, frisst sich langsam durch Metall. |
 | **EMP** | 380 m | 2,0 s | Elektromagnetischer Puls. Richtet keinen Schaden an, schaltet aber Schilde für 2,5 s ab. |
 
-## Bedrohungen
+## Bedrohungen und Schichten
 
-| Bedrohung | Radarsignatur | Verhalten | Gute Antwort |
+Jede Bedrohung besteht aus einer oder mehreren Schichten. Geschosse wirken immer auf die äußerste. Ist sie abgetragen, kommt die nächste zum Vorschein.
+
+| Schicht | Penetrator | Sprengkopf | Splitter | Thermit | EMP |
+|---|---|---|---|---|---|
+| Metall | −25 t | prallt ab | prallt ab | −8 t | – |
+| Geröll | geht durch | zerlegt (1 Teil je 20 t) | −5 t | – | – |
+| Eis | −10 t | zerlegt (1 Teil je 25 t) | −5 t | −30 t | – |
+| Wolke | −1 Teil | −2 Teile | −3 Teile | −1 (Eis −3) | – |
+| Schild | geschluckt | geschluckt | geschluckt | geschluckt | 2,5 s offen |
+| Rumpf | zerstört | zerstört | zerstört | zerstört | – |
+| Panzerrumpf | −1 von 2 | prallt ab | prallt ab | prallt ab | – |
+
+| Bedrohung | Radarsignatur | Schichten | Gute Antwort |
 |---|---|---|---|
-| **Eisenmeteorit** (40 bis 75 t) | starkes, scharfes Echo | Penetrator −25 t, Thermit −8 t, alles andere prallt ab | 2 bis 3 Penetratoren |
-| **Geröllbrocken** (60 bis 100 t) | breites, diffuses Echo | Sprengkopf zerlegt ihn in eine Wolke (1 Teil je 20 t). Penetrator geht glatt durch. Splitter −5 t | Sprengkopf, dann Splitter |
-| **Eiskomet** (50 bis 90 t) | schwaches Echo, Gasschweif | Thermit −30 t. Sprengkopf zerlegt ihn (1 Teil je 25 t). Penetrator −10 t | 2 bis 3 Thermit |
-| **Schwarm** (6 bis 12 Teile) | viele kleine Echos | ist bereits eine Wolke | Splitter (−3 je Treffer), Sprengkopf (−2) |
-| **Angriffsdrohne** | aktive Abstrahlung | Schild schluckt alles. EMP öffnet ihn für 2,5 s, dann zerstört jeder Treffer | EMP, dann Penetrator oder Splitter in derselben Salve |
+| Eisenmeteorit | starkes, scharfes Echo | Metall 40–75 t | 2–3 Penetratoren |
+| Geröllbrocken | breites, diffuses Echo | Geröll 60–100 t | Sprengkopf, dann Splitter |
+| Eiskomet | schwaches Echo mit Gasschweif | Eis 50–90 t | 2–3 Thermit |
+| Schwarm | viele kleine Echos | Wolke 6–12 Teile | Splitter |
+| Angriffsdrohne | aktive Abstrahlung | Schild › Rumpf | EMP, dann ein Treffer in derselben Salve |
+| **Eispanzer-Meteorit** (Hybrid) | starkes Echo unter Gasschweif | Eis 25–45 t › Metall 30–55 t | Thermit, dann Penetratoren (oft 2 Salven) |
+| **Panzerdrohne** (Hybrid) | aktive Abstrahlung, hartes Echo | Schild › Panzerrumpf (2 Treffer) | EMP, Penetrator, Penetrator |
+| **Geleitschwarm** (Hybrid) | viele Echos um ein starkes Echo | Wolke 4–8 › Metall 25–45 t | Splitter, dann Penetratoren |
+| **Schuttkomet** (Hybrid) | diffuses Echo mit Gasschweif | Geröll 40–60 t › Eis 30–55 t | Sprengkopf, Splitter, dann Thermit |
 
-In Wolken gilt: Splitter −3 Teile, Sprengkopf −2, Penetrator −1, Thermit −3 bei Eis, sonst −1. Unter 8 t verglüht ein Körper in der Atmosphäre.
-
-**Schaden an der Stadt** (100 Punkte Struktur): festes Metall 0,6 je Tonne, Geröll und Eis 0,4 je Tonne, Wolken und Schwärme 3 je Teil (Eis 2), Drohne 30.
-
-Damit ergeben sich echte Planungsfragen: Bei 72 t Metall reichen zwei Penetratoren nicht, drei schon. Bei 90 t Geröll braucht man nach dem Sprengkopf fünf Teile zu räumen, also zwei Splitter. Eine Drohne verlangt EMP vorne in der Salve, sonst ist alles verschwendet.
+Unter 8 t verglüht eine Schicht. **Schaden an der Stadt** (100 Punkte Struktur) ist die Summe aller Schichten: Metall 0,6 je Tonne, Geröll und Eis 0,4 je Tonne, Wolkenteile 3 (Eis 2), Rumpf 30, Panzerrumpf 40. Hybride bringen mehr Punkte.
 
 ## Wellen und Steigerung
 
-1. Ein Eisenmeteorit (lange Warnzeit, Lernwelle)
-2. Ein Geröllbrocken
-3. Ein Eiskomet
-4. Ein Schwarm
-5. Eine Angriffsdrohne
-6. und weiter: zwei bis vier gemischte Bedrohungen aus verschiedenen Richtungen, versetzt um 15 bis 25 s, kürzere Warnzeiten, knapperer Vorrat
+1. Ein Eisenmeteorit (Lernwelle mit Spielhilfe)
+2. Geröllbrocken oder Eiskomet
+3. Zwei Bedrohungen, darunter Schwarm oder Drohne
+4. und weiter: zwei bis vier Bedrohungen aus verschiedenen Richtungen, versetzt um 16 bis 26 s. Die Zusammensetzung wird jedes Mal neu gewürfelt. Der Anteil der Hybride steigt von 25 % auf bis zu 60 %, die Warnzeit sinkt.
 
-Der Vorrat wird pro Welle aufgefüllt. Ungenutzte Geschosse bringen Punkte (Effizienz).
+Der Vorrat wird pro Welle passend zur Zusammensetzung aufgefüllt, mit wenig Reserve. Ungenutzte Geschosse bringen Punkte (Effizienz).
 
 ## Physik
 
@@ -102,6 +110,6 @@ Der Vorrat wird pro Welle aufgefüllt. Ungenutzte Geschosse bringen Punkte (Effi
 
 ## Prototyp v2: Umfang
 
-Enthalten: Himmelsblick, Bahnprofil, Pult, fünf Geschosse, fünf Bedrohungen, Analyse, Magazin, Lösung halten, Wellen 1 bis 5 und gemischte Wellen danach, Hauptmenü, Anleitung mit Wirkungstabelle, Einstellungen, Installation als App.
+Enthalten: Himmelsblick, Bahnprofil, Pult, fünf Geschosse, fünf Bedrohungen, Analyse, Aufschaltung, Magazin, Schichten und Hybride, Wellen 1 bis 5 und gemischte Wellen danach, Hauptmenü, Anleitung mit Wirkungstabelle, Einstellungen, Installation als App.
 
 Offen für später: Radarspur mit Unsicherheit, die mit der Beobachtungszeit schrumpft. Luftreibung und Wind. Ausweichende Drohnen. Mehrere Geschütze im Verbund. Rohrverschleiß und Überhitzung. Kampagne mit Städten und Forschung.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Orbitwacht</title>
-<meta name="claude:search" content="Orbitwacht ist ein taktisches Physikspiel für das Handy. Man bedient eine schwere Planetenkanone von der Oberfläche aus: Bedrohungen wie Eisenmeteoriten, Geröllbrocken, Eiskometen, Schwärme und Drohnen werden angekündigt, man analysiert sie, lädt die passende Munition in der richtigen Reihenfolge und stellt Azimut, Elevation und Mündungsgeschwindigkeit so ein, dass die Wurfparabel die Bedrohung abfängt. Himmelsblick mit Kompassband, Bahnprofil und Bedienpult.">
+<meta name="claude:search" content="Orbitwacht ist ein taktisches Physikspiel für das Handy. Man bedient eine schwere Planetenkanone von der Oberfläche aus: Bedrohungen wie Eisenmeteoriten, Geröllbrocken, Eiskometen, Schwärme, Drohnen und mehrschichtige Hybride werden angekündigt. Man analysiert sie, stellt Azimut, Elevation und Mündungsgeschwindigkeit so ein, dass die Wurfparabel sie abfängt, und lädt erst nach der Aufschaltung unter Zeitdruck die passende Munition in der richtigen Reihenfolge. Himmelsblick mit Kompassband, Bahnprofil und Bedienpult.">
 <meta name="theme-color" content="#070818">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -120,7 +120,7 @@ td,th{border-bottom:1px solid var(--ln);padding:4px 3px;text-align:left;vertical
   <div id="ammo"></div>
   <div id="row">
     <div id="mag"></div>
-    <div id="act"><button id="lock" class="key" aria-pressed="false"><span>LÖSUNG HALTEN</span><i></i></button><button id="fire"><span>FEUER</span><small id="fnow"></small></button></div>
+    <div id="act"><button id="lock" class="key" aria-pressed="false"><span>NICHT AUFGESCHALTET</span><i></i></button><button id="fire"><span>FEUER</span><small id="fnow"></small></button></div>
   </div>
 </div>
 
@@ -140,17 +140,15 @@ td,th{border-bottom:1px solid var(--ln);padding:4px 3px;text-align:left;vertical
   <h2>Anleitung</h2>
   <h3>Ablauf</h3>
   <ul>
-    <li><b>Warnung:</b> Eine Bedrohung erscheint oben als Karte mit Peilung und Zeit bis zum Einschlag. Zuerst kennst du nur ihre Radarsignatur.</li>
-    <li><b>Analyse</b> (3 s) zeigt Art und Masse. Es läuft immer nur eine Analyse.</li>
-    <li><b>Munition:</b> Tippe Geschosse an, um sie ins Magazin zu laden. Sie fliegen in dieser Reihenfolge. Tippe einen Magazinplatz an, um ihn zu entladen. Der Vorrat pro Welle ist knapp.</li>
-    <li><b>Geschütz einstellen:</b> Azimut (Richtung), Elevation (Rohrneigung) und Mündungsgeschwindigkeit v₀. Halten wiederholt schneller. Ziehen im Himmel stellt Azimut und Elevation fein ein. „Peilung" schwenkt grob auf die aktuelle Richtung der Bedrohung.</li>
-    <li><b>Feuerleitrechner:</b> Für deine Einstellung sucht er den Abschusszeitpunkt, bei dem Geschoss und Bedrohung sich am nächsten kommen. Der Fehlabstand gilt also nur, wenn du <b>genau zu diesem Zeitpunkt</b> feuerst („bei Feuer in 12,4 s“). Kreuzt die Parabel die Bahn zweimal, nimmt er den früheren, weiter entfernten Punkt. Liegt der Abstand unter dem Zünderradius des ersten Geschosses, steht dort <b>Lösung</b>.</li>
+    <li><b>1. Warnung:</b> Eine Bedrohung erscheint oben als Karte mit Peilung und Zeit bis zum Einschlag. Zuerst kennst du nur ihre Radarsignatur.</li>
+    <li><b>2. Analyse</b> (3 s) zeigt Art und Schichten, z. B. „Eis 32 t › Metall 41 t“. Es läuft immer nur eine Analyse.</li>
+    <li><b>3. Geschütz einstellen:</b> Azimut, Elevation und Mündungsgeschwindigkeit v₀. Halten wiederholt schneller, Ziehen im Himmel stellt fein ein, „Peilung“ schwenkt grob zur Bedrohung. Der Feuerleitrechner zeigt, wie weit dein Schuss danebenginge und wo das Ziel liegt (links/rechts, höher/tiefer).</li>
+    <li><b>4. Aufschaltung:</b> Liegt der Fehlabstand in der Toleranz (120 m), ist das Ziel analysiert und in Reichweite, wird es automatisch aufgeschaltet. Ab jetzt führt der Rechner das Geschütz nach. Die Aufschaltung hält 14 s.</li>
+    <li><b>5. Laden:</b> Erst jetzt kannst du Geschosse ins Magazin laden, in der Reihenfolge, in der sie fliegen sollen. Jedes braucht 2 bis 2,5 s. Läuft die Zeit ab, wird das Magazin entladen und die Analyse ist verloren. Du beginnst wieder bei 2.</li>
+    <li><b>6. Feuer:</b> Die Salve geht sofort raus, mit 0,25 s Abstand zwischen den Geschossen. Ob sie wirkt, hängt allein an deiner Munitionswahl. Reicht eine Salve nicht, lade in der restlichen Zeit nach oder schalte neu auf.</li>
+    <li>„Freigeben“ beendet die Aufschaltung von Hand (Magazin wird entladen, die Analyse bleibt). Während der Aufschaltung kannst du schon die nächste Bedrohung analysieren.</li>
     <li><b>Treffer</b> heißt: Der Annäherungszünder löst am Punkt der größten Annäherung aus, wenn der Abstand dort kleiner ist als Zünderradius plus Größe des Ziels.</li>
-    <li>Die <b>Feuer-Taste</b> schießt sofort und zeigt darunter, wie weit ein Schuss jetzt danebenginge. Grün heißt: jetzt trifft es.</li>
-    <li>Die gestrichelte <b>Reichweitengrenze</b> im Bahnprofil zeigt, wie weit deine v₀ überhaupt reicht. Wo die Bahn der Bedrohung sie kreuzt, ist der früheste mögliche Abfang. Je früher und höher, desto mehr Punkte und Zeit für eine zweite Salve.</li>
-    <li><b>Lösung halten:</b> Sobald deine Einstellung eine Lösung ergibt, kannst du sie festhalten. Das Geschütz führt dann 15 s lang selbst nach, sodass jeder Schuss in dieser Zeit trifft, sofern das Ziel in Reichweite ist. Danach verliert es die Lösung und du musst neu einstellen. Greifst du selbst an den Reglern ein, ist die Lösung sofort weg. So kannst du nacheinander mehrere Ziele bearbeiten.</li>
-    <li><b>Feuer</b> schießt das geladene Magazin sofort ab.</li>
-    <li>Das Geschütz schwenkt 12°/s seitlich und 8°/s in der Höhe. Plane den Wechsel zwischen Bedrohungen ein.</li>
+    <li>Das Geschütz schwenkt 12°/s seitlich und 8°/s in der Höhe.</li>
   </ul>
   <h3>Physik und Abwägung</h3>
   <ul>
@@ -167,7 +165,10 @@ td,th{border-bottom:1px solid var(--ln);padding:4px 3px;text-align:left;vertical
     <tr><td>Splitter</td><td>320 m</td><td>2 s</td><td>Räumt Wolken und Schwärme</td></tr>
     <tr><td>Thermit</td><td>170 m</td><td>2 s</td><td>Schmilzt Eis, frisst langsam Metall</td></tr>
     <tr><td>EMP</td><td>380 m</td><td>2 s</td><td>Kein Schaden, schaltet Schilde 2,5 s ab</td></tr></table>
+  <h3>Bedrohungen</h3>
+  <table id="threats"></table>
   <h3>Was wirkt wogegen</h3>
+  <p class="small" style="text-align:left">Geschosse wirken immer auf die äußerste Schicht. Ist sie abgetragen, kommt die nächste zum Vorschein. Ein offener Schild lässt 2,5 s lang durch. Unter 8 t verglüht eine Schicht.</p>
   <table id="codex"></table>
   <button class="back ghost">Zurück</button>
 </div></div>
@@ -218,7 +219,7 @@ const cv=$('c'),cx=cv.getContext('2d');
 const G=9.81, D2R=Math.PI/180;
 const AZR=12, ELR=8;            // Schwenkgeschwindigkeit in °/s
 const SALVO=.25;
-const HOLD=15;                  // so lange hält das Geschütz eine Feuerlösung (Nachführung)                // Abstand der Geschosse einer Salve in s
+const HOLD=14;                  // so lange bleibt ein Ziel aufgeschaltet; nur in dieser Zeit kann geladen werden                // Abstand der Geschosse einer Salve in s
 const STEP=1/200;               // fester Physikschritt
 const LOW=3000;                 // unter dieser Höhe regnen Reste auf die Stadt
 const BURN=8;                   // unter 8 t verglüht ein Körper
@@ -231,19 +232,29 @@ const AM={
   T:{n:'Thermit',s:'THM',fuse:170,load:2,c:'#ff6fae'},
   E:{n:'EMP',s:'EMP',fuse:380,load:2,c:'#a596ff'}};
 const AK=['P','S','F','T','E'];
+// Bedrohungen bestehen aus Schichten. Geschosse wirken immer auf die äußerste Schicht.
+const LAY={
+  metal:{n:'Metall'},rubble:{n:'Geröll'},ice:{n:'Eis'},cloud:{n:'Wolke'},shield:{n:'Schild'},hull:{n:'Rumpf'},armor:{n:'Panzerrumpf'}};
 const TT={
-  metal:{n:'Eisenmeteorit',sig:'starkes, scharfes Echo',desc:'massives Nickeleisen, dicht und zäh',m:[40,75],rad:25,c:'#ff7a55'},
-  rubble:{n:'Geröllbrocken',sig:'breites, diffuses Echo',desc:'locker gebundener Schutt, porös',m:[60,100],rad:45,c:'#ffb070'},
-  ice:{n:'Eiskomet',sig:'schwaches Echo mit Gasschweif',desc:'Wassereis mit Staub, schmilzt leicht',m:[50,90],rad:40,c:'#8fd8ff'},
-  swarm:{n:'Schwarm',sig:'viele kleine Echos',desc:'Wolke aus kleinen Einzelkörpern',cnt:[6,12],rad:260,c:'#ff8a66'},
-  drone:{n:'Angriffsdrohne',sig:'aktive Abstrahlung',desc:'gelenkt, mit Energieschild',rad:20,c:'#ff3b6b'}};
-// Wirkungstabelle (auch für die Anleitung)
+  metal:{n:'Eisenmeteorit',sig:'starkes, scharfes Echo',desc:'massives Nickeleisen',rad:25,c:'#ff7a55',mk:()=>[{k:'metal',m:R(40,75)}]},
+  rubble:{n:'Geröllbrocken',sig:'breites, diffuses Echo',desc:'locker gebundener Schutt',rad:45,c:'#ffb070',mk:()=>[{k:'rubble',m:R(60,100)}]},
+  ice:{n:'Eiskomet',sig:'schwaches Echo mit Gasschweif',desc:'Wassereis mit Staub',rad:40,c:'#8fd8ff',mk:()=>[{k:'ice',m:R(50,90)}]},
+  swarm:{n:'Schwarm',sig:'viele kleine Echos',desc:'Wolke kleiner Körper',rad:260,c:'#ff8a66',mk:()=>[{k:'cloud',n:R(6,12)}]},
+  drone:{n:'Angriffsdrohne',sig:'aktive Abstrahlung',desc:'Energieschild über leichtem Rumpf',rad:20,c:'#ff3b6b',mk:()=>[{k:'shield'},{k:'hull'}]},
+  icecore:{n:'Eispanzer-Meteorit',sig:'starkes Echo unter Gasschweif',desc:'Eishülle über Metallkern',rad:40,c:'#b6c8ff',hy:1,mk:()=>[{k:'ice',m:R(25,45)},{k:'metal',m:R(30,55)}]},
+  armdrone:{n:'Panzerdrohne',sig:'aktive Abstrahlung, hartes Echo',desc:'Schild über gepanzertem Rumpf',rad:24,c:'#ff4fa0',hy:1,mk:()=>[{k:'shield'},{k:'armor',hp:2}]},
+  escort:{n:'Geleitschwarm',sig:'viele Echos um ein starkes Echo',desc:'Schwarm schirmt einen Metallkörper ab',rad:220,c:'#ff9d70',hy:1,mk:()=>[{k:'cloud',n:R(4,8)},{k:'metal',m:R(25,45)}]},
+  mantle:{n:'Schuttkomet',sig:'diffuses Echo mit Gasschweif',desc:'Geröllmantel über Eiskern',rad:50,c:'#d8c0a0',hy:1,mk:()=>[{k:'rubble',m:R(40,60)},{k:'ice',m:R(30,55)}]}};
+function R(a,b){return Math.round(a+Math.random()*(b-a))}
+// Wirkungstabelle je Schicht (auch für die Anleitung)
 const CODEX={
   metal:{P:'−25 t',S:'prallt ab',F:'prallt ab',T:'−8 t',E:'–'},
   rubble:{P:'geht durch',S:'zerlegt (1 Teil je 20 t)',F:'−5 t',T:'–',E:'–'},
   ice:{P:'−10 t',S:'zerlegt (1 Teil je 25 t)',F:'−5 t',T:'−30 t',E:'–'},
-  swarm:{P:'−1 Teil',S:'−2 Teile',F:'−3 Teile',T:'−1 Teil (Eis −3)',E:'–'},
-  drone:{P:'nur ohne Schild',S:'nur ohne Schild',F:'nur ohne Schild',T:'nur ohne Schild',E:'Schild 2,5 s aus'}};
+  cloud:{P:'−1 Teil',S:'−2 Teile',F:'−3 Teile',T:'−1 Teil (Eis −3)',E:'–'},
+  shield:{P:'geschluckt',S:'geschluckt',F:'geschluckt',T:'geschluckt',E:'2,5 s offen'},
+  hull:{P:'zerstört',S:'zerstört',F:'zerstört',T:'zerstört',E:'–'},
+  armor:{P:'−1 von 2',S:'prallt ab',F:'prallt ab',T:'prallt ab',E:'–'}};
 
 const cfg={snd:true,vib:true,tip:true};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('orbitwacht2-cfg')||'{}'))}catch(e){}
@@ -311,8 +322,8 @@ function fresh(){return{
 function spawn(type,W,az){
   const A=(az??rnd(0,360))*D2R,D0=rnd(19000,28000),H0=rnd(21000,29000),ri=rnd(300,2800),ai=rnd(0,2*Math.PI);
   const E=[D0*Math.sin(A),D0*Math.cos(A),H0],I=[ri*Math.sin(ai),ri*Math.cos(ai),0];
-  const T=TT[type],th={id:Math.random(),L:String.fromCharCode(65+st.nextL++%26),type,E,V:[(I[0]-E[0])/W,(I[1]-E[1])/W,-H0/W],t0:st.t,T:W,
-    m:T.m?Math.round(rnd(...T.m)):0,n:T.cnt?Math.round(rnd(...T.cnt)):0,cloud:type==='swarm',tc:st.t,known:false,shOff:-9,trail:[],dead:false,hit:0};
+  const th={id:Math.random(),L:String.fromCharCode(65+st.nextL++%26),type,E,V:[(I[0]-E[0])/W,(I[1]-E[1])/W,-H0/W],t0:st.t,T:W,
+    lay:TT[type].mk(),known:false,shOff:-9,dead:false,hit:0};
   st.th.push(th);st.total++;
   if(!st.sel||st.sel.dead)st.sel=th;
   st.ff=false;SFX.alarm();
@@ -320,44 +331,49 @@ function spawn(type,W,az){
 }
 const pos=(th,t)=>{const d=t-th.t0;return[th.E[0]+th.V[0]*d,th.E[1]+th.V[1]*d,th.E[2]+th.V[2]*d]};
 const tLeft=th=>th.t0+th.T-st.t;
+const top=th=>th.lay[0];
+const isCloud=th=>top(th)?.k==='cloud';
+const hasIce=th=>th.lay.some(l=>l.k==='ice'||l.k==='cloud'&&l.ice);
 function radius(th){
-  if(th.type==='swarm')return TT.swarm.rad+15*(st.t-th.t0)*0;
-  if(th.cloud)return Math.min(450,90+30*(st.t-th.tc));
+  const L=top(th);
+  if(L.k==='cloud')return L.tc===undefined?TT[th.type].rad:Math.min(450,90+30*(st.t-L.tc));
   return TT[th.type].rad;
 }
-function dmgOf(th){
-  if(th.type==='drone')return 30;
-  if(th.cloud)return th.n*(th.type==='ice'?2:3);
-  return th.m*(th.type==='metal'?.6:.4);
-}
+const layDmg=L=>L.k==='metal'?L.m*.6:L.k==='rubble'||L.k==='ice'?L.m*.4:L.k==='cloud'?L.n*(L.ice?2:3):L.k==='hull'?30:L.k==='armor'?40:0;
+const dmgOf=th=>th.lay.reduce((a,L)=>a+layDmg(L),0);
+const layTxt=L=>L.k==='cloud'?L.n+' Teile':L.k==='shield'?'Schild':L.k==='hull'?'Rumpf':L.k==='armor'?'Panzer '+L.hp+'/2':LAY[L.k].n+' '+Math.round(L.m)+' t';
 const live=()=>st.th.filter(t=>!t.dead);
 
-// Wirkung eines Geschosses a auf Bedrohung th. Liefert den Text für die Rückmeldung.
+// Wirkung eines Geschosses a auf die äußerste Schicht. Liefert den Text für die Rückmeldung.
 function effect(th,a,alt){
-  const before=dmgOf(th);
-  if(th.type==='drone'){
+  const before=dmgOf(th);let L=th.lay[0],i=0;
+  if(L.k==='shield'){
     if(a==='E'){th.shOff=st.t+2.5;return'Schild offen'}
-    if(st.t<th.shOff){kill(th,alt,before);return'Drohne zerstört'}
-    return'vom Schild geschluckt';
+    if(st.t>=th.shOff)return'vom Schild geschluckt';
+    L=th.lay[1];i=1;
   }
   if(a==='E')return'EMP: keine Wirkung';
-  if(th.cloud){
-    const k={F:3,S:2,P:1,T:th.type==='ice'?3:1}[a];th.n-=k;
-    if(th.n<=0){kill(th,alt,before);return'Wolke geräumt'}
-    return`−${k} Teil${k>1?'e':''} · ${th.n} übrig`;
+  const drop=msg=>{th.lay.splice(i,1);if(!th.lay.some(l=>l.k!=='shield')){kill(th,alt,before);return th.type==='drone'||th.type==='armdrone'?'Drohne zerstört':msg}
+    return msg+' · darunter: '+layTxt(th.lay.find(l=>l.k!=='shield'))};
+  if(L.k==='hull')return drop('Rumpf zerstört');
+  if(L.k==='armor'){if(a!=='P')return'prallt am Panzer ab';L.hp--;return L.hp<=0?drop('Panzer durchschlagen'):'Panzer beschädigt · 1 Treffer fehlt'}
+  if(L.k==='cloud'){
+    const k={F:3,S:2,P:1,T:L.ice?3:1}[a];L.n-=k;
+    if(L.n<=0)return drop('Wolke geräumt');
+    return`−${k} Teil${k>1?'e':''} · ${L.n} übrig`;
   }
-  if(a==='S'&&(th.type==='rubble'||th.type==='ice')){
-    th.cloud=true;th.n=Math.ceil(th.m/(th.type==='ice'?25:20));th.tc=st.t;return`zerlegt in ${th.n} Teile`;
+  if(a==='S'&&(L.k==='rubble'||L.k==='ice')){
+    const n=Math.ceil(L.m/(L.k==='ice'?25:20));th.lay[i]={k:'cloud',n,ice:L.k==='ice',tc:st.t};return`zerlegt in ${n} Teile`;
   }
-  const d={metal:{P:25,T:8},rubble:{F:5},ice:{T:30,P:10,F:5}}[th.type][a];
-  if(!d)return th.type==='metal'?'prallt ab':a==='P'?'geht durch, wirkungslos':'wirkungslos';
-  th.m-=d;
-  if(th.m<BURN){kill(th,alt,before);return th.m>0?'verglüht':'zerstört'}
-  return`−${d} t · ${Math.round(th.m)} t übrig`;
+  const d={metal:{P:25,T:8},rubble:{F:5},ice:{T:30,P:10,F:5}}[L.k][a];
+  if(!d)return L.k==='metal'?'prallt ab':a==='P'?'geht durch, wirkungslos':'wirkungslos';
+  L.m-=d;
+  if(L.m<BURN)return drop(LAY[L.k].n+(th.lay.length>1?' abgetragen':' verglüht'));
+  return`−${d} t · ${Math.round(L.m)} t ${LAY[L.k].n} übrig`;
 }
 function kill(th,alt,before){
   th.dead=true;st.killed++;
-  let pts=100+Math.round(Math.max(0,alt-LOW)/100);
+  let pts=100+(TT[th.type].hy?60:0)+Math.round(Math.max(0,alt-LOW)/100);
   if(alt<LOW){const d=before*.5;hurt(d);float(pos(th,st.t),'Reste fallen: −'+Math.round(d),'#ff5a4e');pts=40}
   st.score+=pts;SFX.kill();
   if(st.sel===th)st.sel=live()[0]||null;
@@ -371,17 +387,18 @@ function impact(th){
 }
 
 // ================= Wellen =================
+const BASIC=['metal','rubble','ice','swarm','drone'],HYB=['icecore','armdrone','escort','mantle'];
+const pick=a=>a[Math.random()*a.length|0];
 function waveDef(w){
   if(w===1)return[{type:'metal',at:1,W:95,az:20}];
-  if(w===2)return[{type:'rubble',at:1,W:90}];
-  if(w===3)return[{type:'ice',at:1,W:90}];
-  if(w===4)return[{type:'swarm',at:1,W:85}];
-  if(w===5)return[{type:'drone',at:1,W:85}];
-  const k=Math.min(4,2+Math.floor((w-6)/2)),W=Math.max(55,78-(w-6)*3),types=Object.keys(TT),out=[];let at=1;
-  for(let i=0;i<k;i++){out.push({type:types[Math.random()*types.length|0],at,W});at+=rnd(15,25)}
+  if(w===2)return[{type:pick(['rubble','ice']),at:1,W:90}];
+  if(w===3)return[{type:pick(['swarm','drone']),at:1,W:88},{type:pick(BASIC),at:rnd(22,30),W:88}];
+  const k=Math.min(4,2+Math.floor((w-4)/2)),W=Math.max(58,85-(w-4)*3),pH=Math.min(.6,.25+(w-4)*.07),out=[];let at=1;
+  for(let i=0;i<k;i++){out.push({type:i===0&&w===4?pick(HYB):Math.random()<pH?pick(HYB):pick(BASIC),at,W});at+=rnd(16,26)}
   return out;
 }
-const RECIPE={metal:{P:3,T:1},rubble:{S:2,F:2},ice:{T:3,S:1},swarm:{F:3,S:1},drone:{E:2,P:1,F:1}};
+const RECIPE={metal:{P:3,T:1},rubble:{S:2,F:2},ice:{T:3,S:1},swarm:{F:4,S:1},drone:{E:2,P:1,F:1},
+  icecore:{T:2,P:3},armdrone:{E:2,P:3},escort:{F:3,P:2,S:1},mantle:{S:1,F:3,T:2}};
 function startWave(){
   st.wave++;const def=waveDef(st.wave);st.spawns=def.map(d=>({...d,at:st.t+d.at}));
   const s={P:1,S:1,F:1,T:1,E:0};for(const d of def)for(const k in RECIPE[d.type])s[k]+=RECIPE[d.type][k];
@@ -440,7 +457,15 @@ function aimAt(th,v,tf=0){
     a=b;fa=fb}
   return null;
 }
-function loseLock(msg){if(!st.lock)return;const th=st.lock.th;st.lock=null;if(msg&&!th.dead){float(pos(th,st.t),msg,'#ffb13b');SFX.lost()}}
+// Aufschaltung endet: Magazin wird entladen. Bei Zeitablauf ist auch die Analyse verloren (zurück zu Schritt 2).
+function loseLock(msg,forget){if(!st.lock)return;const th=st.lock.th;st.lock=null;st.pend=false;
+  if(st.mag.length){for(const s of st.mag)st.stock[s.a]++;st.mag=[];buildMag()}
+  if(forget&&!th.dead)th.known=false;
+  if(msg&&!th.dead){float(pos(th,st.t),msg,'#ffb13b');SFX.lost();buzz([60,40,60])}}
+function engage(th){
+  const a=aimAt(th,st.set.v,.1);if(!a)return false;
+  st.lock={th,until:st.t+HOLD,t0:st.t,next:st.t+.05,inReach:true,alt:a.alt};st.set.az=a.az;st.set.el=a.el;
+  tone(900,1800,.12,'triangle',.09);tone(1800,1800,.1,'triangle',.07,.14);buzz([15,40,15,40,40]);float(pos(th,st.t),'Aufgeschaltet','#5fe1ff');return true}
 // Fehlabstand, wenn jetzt mit der aktuellen Rohrstellung gefeuert würde
 function missNow(th){
   const sa=Math.sin(st.gun.az*D2R),ca=Math.cos(st.gun.az*D2R),se=Math.sin(st.gun.el*D2R),ce=Math.cos(st.gun.el*D2R),v=st.set.v;let m=Infinity;
@@ -475,7 +500,7 @@ function step(dt){
   // Nachführung: solange die Lösung gehalten wird, rechnet das Geschütz die Stellung für einen Sofortschuss nach
   if(st.lock){const L=st.lock;
     if(L.th.dead)st.lock=null;
-    else if(st.t>=L.until)loseLock('Lösung verloren');
+    else if(st.t>=L.until)loseLock('Aufschaltung verloren · neu analysieren',true);
     else if(st.t>=L.next){L.next=st.t+.05;const a=aimAt(L.th,st.set.v,.1);L.inReach=!!a;if(a){st.set.az=a.az;st.set.el=a.el;L.alt=a.alt}}}
   // Geschütz schwenkt mit begrenzter Geschwindigkeit
   const da=adiff(st.set.az,st.gun.az),de=st.set.el-st.gun.el,was=Math.abs(da)+Math.abs(de)>.001;
@@ -593,14 +618,15 @@ function drawSky(){
     if(!inSky(x,y,10))continue;
     // Schweif
     const q=prjP(pos(t,st.t-1.2));cx.strokeStyle=col+'88';cx.lineWidth=2;cx.beginPath();cx.moveTo(q[0],q[1]);cx.lineTo(x,y);cx.stroke();
-    if(t.type==='ice'&&t.known||t.type==='ice'){const q2=prjP(pos(t,st.t-4));cx.strokeStyle='#9fe3ff33';cx.lineWidth=5;cx.beginPath();cx.moveTo(q2[0],q2[1]);cx.lineTo(x,y);cx.stroke()}
-    if(t.cloud){
+    if(hasIce(t)){const q2=prjP(pos(t,st.t-4));cx.strokeStyle='#9fe3ff33';cx.lineWidth=5;cx.beginPath();cx.moveTo(q2[0],q2[1]);cx.lineTo(x,y);cx.stroke()}
+    if(isCloud(t)){const n=top(t).n;
       const sp=Math.max(4,Math.atan(radius(t)/d)/D2R*K);cx.fillStyle=col;
-      for(let i=0;i<t.n;i++){const a=i*2.399+t.id*9,r=sp*Math.sqrt((i+.5)/t.n);cx.beginPath();cx.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,1.8,0,7);cx.fill()}
+      if(t.lay.length>1){cx.beginPath();cx.arc(x,y,3,0,7);cx.fill()}
+      for(let i=0;i<n;i++){const a=i*2.399+t.id*9,r=sp*Math.sqrt((i+.5)/n);cx.beginPath();cx.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,1.8,0,7);cx.fill()}
     }else{
       const r=Math.max(2.5,Math.atan(radius(t)*2/d)/D2R*K),gg=cx.createRadialGradient(x,y,0,x,y,r*4);
       gg.addColorStop(0,'#fff');gg.addColorStop(.25,col);gg.addColorStop(1,col+'00');cx.fillStyle=gg;cx.beginPath();cx.arc(x,y,r*4,0,7);cx.fill();
-      if(t.type==='drone'&&t.known){cx.strokeStyle=st.t<t.shOff?'#ffffff33':'#a596ffcc';cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,r*2.6,0,7);cx.stroke()}
+      if(top(t).k==='shield'&&t.known){cx.strokeStyle=st.t<t.shOff?'#ffffff33':'#a596ffcc';cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,r*2.6,0,7);cx.stroke()}
     }
     if(t.hit){cx.strokeStyle=`rgba(255,255,255,${t.hit})`;cx.beginPath();cx.arc(x,y,14+(1-t.hit)*16,0,7);cx.stroke()}
     cx.font='700 12px "Chakra Petch",sans-serif';cx.fillStyle=sel?'#fff':'#ffffffaa';cx.textAlign='left';
@@ -700,9 +726,9 @@ function buildAmmo(){
   $('ammo').innerHTML=AK.map(k=>`<button class="key" data-a="${k}" style="--c:${AM[k].c}">${AM[k].n}<small id="st-${k}"></small></button>`).join('');
   syncAmmo();
 }
-function syncAmmo(){for(const k of AK){const b=$('ammo').querySelector(`[data-a=${k}]`);if(!b)continue;b.querySelector('small').textContent=st.stock[k]+' auf Lager';b.disabled=!st.stock[k]||st.mag.length>=4}}
+function syncAmmo(){for(const k of AK){const b=$('ammo').querySelector(`[data-a=${k}]`);if(!b)continue;b.querySelector('small').textContent=st.stock[k]+' auf Lager';b.disabled=!st.lock||!st.stock[k]||st.mag.length>=4}}
 $('ammo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!st.run)return;const a=b.dataset.a;
-  if(!st.stock[a]||st.mag.length>=4){SFX.lost();return}
+  if(!st.lock||!st.stock[a]||st.mag.length>=4){SFX.lost();return}
   st.stock[a]--;st.mag.push({a,p:0});SFX.insert();buildMag()});
 function buildMag(){
   let h='';for(let i=0;i<4;i++){const s=st.mag[i];
@@ -721,7 +747,7 @@ function syncMag(){for(let i=0;i<st.mag.length;i++){const s=st.mag[i],p=$('mp'+i
 
 // Regler mit Wiederholung beim Halten
 const STEPS={az:[.1,.5,2],el:[.1,.5,1],v:[5,10,25]};
-function nudge(k,d,lvl){const s=STEPS[k][lvl]*d;loseLock('Lösung aufgegeben');
+function nudge(k,d,lvl){if(st.lock){SFX.lost();return}const s=STEPS[k][lvl]*d;
   if(k==='az')st.set.az=norm(Math.round((st.set.az+s)*10)/10);
   else st.set[k]=clamp(Math.round((st.set[k]+s)*10)/10,...LIM[k]);
   SFX.tick();}
@@ -741,26 +767,24 @@ cv.addEventListener('pointerdown',e=>{if(!st.run||e.clientY>SKY)return;audio();d
 cv.addEventListener('pointermove',e=>{if(!drag)return;const now=performance.now(),dx=e.clientX-drag.x,dy=e.clientY-drag.y,dt=Math.max(1,now-drag.t);
   if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>6)drag.moved=true;if(!drag.moved)return;
   const sp=Math.hypot(dx,dy)/dt,f=.03+Math.min(.35,sp*.12);  // langsam ziehen = sehr fein
-  loseLock('Lösung aufgegeben');const oa=st.set.az,oe=st.set.el;
+  if(st.lock)return;const oa=st.set.az,oe=st.set.el;
   st.set.az=norm(Math.round((st.set.az-dx*f)*10)/10);st.set.el=clamp(Math.round((st.set.el+dy*f)*10)/10,...LIM.el);
   drag.acc+=Math.abs(adiff(st.set.az,oa))+Math.abs(st.set.el-oe);if(drag.acc>=.5){drag.acc=0;SFX.tick()}
   drag.x=e.clientX;drag.y=e.clientY;drag.t=now});
 cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.moved)return;
   let bestT=null,bd=36;for(const t of live()){const[x,y]=prjP(pos(t,st.t));const dd=Math.hypot(x-e.clientX,y-e.clientY);if(dd<bd){bd=dd;bestT=t}}
-  if(bestT){if(st.lock&&st.lock.th!==bestT)loseLock('Lösung aufgegeben');st.sel=bestT;SFX.key()}});
+  if(bestT){st.sel=bestT;SFX.key()}});
 
-$('thr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=st.th.find(t=>String(t.id)===b.dataset.id);if(t&&!t.dead){if(st.lock&&st.lock.th!==t)loseLock('Lösung aufgegeben');st.sel=t;SFX.key()}});
+$('thr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=st.th.find(t=>String(t.id)===b.dataset.id);if(t&&!t.dead){st.sel=t;SFX.key()}});
 $('an').onclick=()=>{const t=st.sel;if(!st.run||!t||t.dead||t.known||st.anal){SFX.lost();return}st.anal={th:t,until:st.t+3,t0:st.t};SFX.key()};
-$('pe').onclick=()=>{const t=st.sel;if(!st.run||!t||t.dead)return;loseLock('Lösung aufgegeben');const P=pos(t,st.t);st.set.az=Math.round(azOf(P));SFX.key()};
+$('pe').onclick=()=>{const t=st.sel;if(!st.run||!t||t.dead||st.lock){SFX.lost();return}const P=pos(t,st.t);st.set.az=Math.round(azOf(P));SFX.key()};
 $('fire').onclick=()=>{if(!st.run||st.q.length)return;audio();
   // Bei gehaltener Lösung wartet der Schuss, bis das Rohr ausgerichtet ist
   if(!loaded()){SFX.lost();return}
   if(st.lock&&slew()>.02){st.pend=true;SFX.key();return}
   fireSalvo(st.t)};
 const slew=()=>Math.max(Math.abs(adiff(st.set.az,st.gun.az))/AZR,Math.abs(st.set.el-st.gun.el)/ELR);
-$('lock').onclick=()=>{if(!st.run)return;audio();if(st.lock){loseLock('Lösung freigegeben');return}
-  const t=st.sel;if(!t||t.dead||!FC.ok){SFX.lost();return}
-  st.lock={th:t,until:st.t+HOLD,t0:st.t,next:st.t+.05,inReach:true};{const a=aimAt(t,st.set.v,.1);st.lock.inReach=!!a;if(a){st.set.az=a.az;st.set.el=a.el;st.lock.alt=a.alt}}tone(900,1800,.12,'triangle',.08);buzz([15,40,15,40,15])};
+$('lock').onclick=()=>{if(!st.run||!st.lock)return;audio();loseLock('Freigegeben')};
 $('ff').onclick=()=>{if(!st.run)return;st.ff=!st.ff;SFX.key()};
 
 function ui(){
@@ -769,69 +793,72 @@ function ui(){
   $('ff').setAttribute('aria-pressed',st.ff);$('lock').setAttribute('aria-pressed',!!st.lock);
   // Bedrohungskarten
   const L=live();
-  setTxt($('thr'),L.length?L.map(t=>`<button data-id="${t.id}" class="${t===st.sel?'sel':''}"><b>${t.L}</b>${t.known?TT[t.type].n:'Unbekannt'}<small>${Math.ceil(tLeft(t))} s</small></button>`).join('')
+  setTxt($('thr'),L.length?L.map(t=>`<button data-id="${t.id}" class="${t===st.sel?'sel':''}"><b>${t.L}</b>${st.lock?.th===t?'⌖ ':''}${t.known?TT[t.type].n:'Unbekannt'}<small>${Math.ceil(tLeft(t))} s</small></button>`).join('')
     :`<span class="none">${st.spawns.length?'Himmel klar. Nächste Warnung in '+Math.ceil(st.spawns[0].at-st.t)+' s':'Himmel klar'}</span>`);
   const t=st.sel&&!st.sel.dead?st.sel:null;
   if(t){const P=pos(t,st.t),T=TT[t.type];
-    const what=t.known?`<span><b>${t.L} · ${T.n} · ${t.cloud?t.n+' Teile':t.type==='drone'?(st.t<t.shOff?'Schild offen':'Schild aktiv'):Math.round(t.m)+' t'}</b> · ${T.desc}</span>`
+    const lay=t.lay.map((l,i)=>l.k==='shield'&&st.t<t.shOff?'Schild offen':layTxt(l)).join(' › ');
+    const what=t.known?`<span><b>${t.L} · ${T.n} · ${lay}</b> · ${T.desc}</span>`
       :`<span><b>${t.L} · Unbekannt</b> · Signatur: ${T.sig}</span>`;
     setTxt($('ti'),what+`<span>Peilung ${Math.round(azOf(P))}° · Höhe ${km(P[2])} · Entf. ${km(dist(P))}</span>`);
   }else setTxt($('ti'),'<span class="dim">Keine Bedrohung gewählt</span>');
-  $('an').disabled=!t||t.known||!!st.anal;$('pe').disabled=!t;
+  $('an').disabled=!t||t.known||!!st.anal;$('pe').disabled=!t||!!st.lock;
   $('an').firstElementChild.style.width=st.anal?((st.t-st.anal.t0)/3*100)+'%':'0';
-  // Regler
+  // Regler (während der Aufschaltung führt der Rechner das Geschütz)
   const ra=Math.abs(adiff(st.set.az,st.gun.az))>.05,re=Math.abs(st.set.el-st.gun.el)>.05;
-  setTxt($('kt0'),ra?'IST '+Math.round(st.gun.az)+'°':'AZIMUT');setTxt($('kt1'),re?'IST '+Math.round(st.gun.el)+'°':'ELEV.');
+  setTxt($('kt0'),st.lock?'GEFÜHRT':ra?'IST '+Math.round(st.gun.az)+'°':'AZIMUT');setTxt($('kt1'),st.lock?'GEFÜHRT':re?'IST '+Math.round(st.gun.el)+'°':'ELEV.');
   setTxt($('kv0'),f1(st.set.az)+'°');setTxt($('kv1'),f1(st.set.el)+'°');setTxt($('kv2'),Math.round(st.set.v)+' m/s');
-  syncMag();
+  for(const b of document.querySelectorAll('#knobs button'))b.disabled=!!st.lock;
+  syncMag();syncAmmo();
   $('fire').disabled=!loaded();
-  {let txt='',hit=false;if(t&&loaded()&&!st.q.length){const m=missNow(t);hit=m<AM[st.mag[0].a].fuse*.8;
-      txt=m===Infinity?'jetzt: unerreichbar':hit?'jetzt: Treffer':'jetzt: '+(m>=1000?km(m):Math.round(m)+' m')+' daneben'}
-    if(st.pend)txt='richtet aus …';setTxt($('fnow'),txt);$('fire').classList.toggle('hit',hit)}
+  setTxt($('fnow'),st.pend?'richtet aus …':'');
   // Feuerleitrechner
-  const rdy=readyIn();FC.a=st.mag[0]?.a||'P';
+  const rdy=readyIn(),TOL=120;FC.a=st.mag[0]?.a||'P';
   let fc;
-  if(!t){FC.sol=null;FC.ok=false;fc='<div class="l1 dim">Feuerleitrechner bereit</div><div class="dim">Wähle eine Bedrohung</div>'}
-  else if(st.lock&&st.lock.th===t){const L=st.lock,left=L.until-st.t,m=loaded()?missNow(t):null;FC.ok=true;
-    FC.sol=solve(t,st.set.az,st.set.el,st.set.v,rdy,AM[FC.a].fuse);
-    fc=L.inReach?`<div class="l1 ok">LÖSUNG GEHALTEN · Feuer frei · noch ${f1(left)} s</div>`+
-        `<div class="ok">Geschütz führt nach${rdy>.05?' · bereit in '+f1(rdy)+' s':''}${m!==null?' · jetzt '+(m<AM[FC.a].fuse*.8?'Treffer':Math.round(m)+' m daneben'):''}</div>`+
-        `<div>Abfang in ${km(L.alt||0)} Höhe · bei Lösungsverlust neu einstellen</div>`
-      :`<div class="l1 warn">LÖSUNG GEHALTEN · noch ${f1(left)} s</div><div class="warn">Ziel mit v₀ ${Math.round(st.set.v)} m/s jetzt nicht erreichbar</div><div class="dim">Warte, bis es in Reichweite kommt, oder gib die Lösung frei und erhöhe v₀.</div>`;
-    if(!st.mag.length)fc+='<div class="warn">Magazin leer</div>';
+  if(st.lock){const Lk=st.lock,lt=Lk.th,left=Lk.until-st.t;FC.ok=true;
+    FC.sol=lt===t?solve(lt,st.set.az,st.set.el,st.set.v,rdy,AM[FC.a].fuse):null;
+    const mag=st.mag.length?st.mag.map(m=>AM[m.a].s).join(' › '):'leer';
+    fc=`<div class="l1 ok">AUFGESCHALTET · ${lt.L} · noch ${f1(left)} s</div>`+
+       `<div class="${st.mag.length?'ok':'warn'}">${st.mag.length?'Magazin: '+mag+' · '+(loaded()===st.mag.length?'alles geladen':loaded()+' von '+st.mag.length+' geladen'):'Jetzt laden! Magazin leer'}</div>`+
+       `<div>Abfang in ${km(Lk.alt||0)} Höhe · danach muss neu analysiert werden</div>`;
   }
+  else if(!t){FC.sol=null;FC.ok=false;fc='<div class="l1 dim">Feuerleitrechner bereit</div><div class="dim">Wähle eine Bedrohung</div>'}
   else{
-    const s=solve(t,st.set.az,st.set.el,st.set.v,rdy,AM[FC.a].fuse);FC.sol=s;
+    const s=solve(t,st.set.az,st.set.el,st.set.v,rdy,150);FC.sol=s;
     if(!s){FC.ok=false;fc='<div class="l1 bad">Keine Lösung</div><div class="dim">Die Bahn erreicht die Bedrohung nicht vor dem Einschlag. Mehr v₀ oder andere Elevation.</div>'}
     else{
-      const fuse=AM[FC.a].fuse,ok=s.d<fuse*.8&&!(s.late&&s.d>fuse*.5),cls=ok?'ok':s.d<fuse*2?'warn':'bad';FC.ok=ok;
+      const ok=s.d<TOL&&!(s.late&&s.d>TOL*.6),cls=ok?'ok':s.d<TOL*2.5?'warn':'bad';FC.ok=ok;
       const side=Math.abs(s.lat)<15?'':`${Math.round(Math.abs(s.lat))} m ${s.lat>0?'rechts':'links'}`,up=Math.abs(s.vert)<15?'':`${Math.round(Math.abs(s.vert))} m ${s.vert>0?'höher':'tiefer'}`;
-      const hint=ok?'Ziel im Zünderradius':'Ziel liegt '+[side,up].filter(Boolean).join(' und ');
-      const tf=s.tf-st.t,when=st.q.length?'Salve unterwegs':tf<=.05?'Feuer jetzt':'Feuer in '+f1(tf)+' s';
+      const hint=ok?'Ziel im Toleranzbereich':'Ziel liegt '+[side,up].filter(Boolean).join(' und ');
       const low=s.S[2]<LOW?' <span class="bad">· unter 3 km!</span>':'';
-      fc=`<div class="l1 ${cls}">${ok?'LÖSUNG · ':''}${Math.round(s.d)} m daneben ${st.q.length?'':tf<=.05?'bei Feuer jetzt':'bei Feuer in '+f1(tf)+' s'}</div>`+
-         `<div class="${cls}">${hint} <span class="dim">(Zünder ${AM[FC.a].s} ${fuse} m)</span></div>`+
-         `<div>${st.q.length?'Salve unterwegs · ':''}Abfang in ${km(s.S[2])} Höhe${low}${FC.reach&&s.S[2]<Math.min(FC.reach.alt,pos(t,st.t)[2])-4000?' <span class="warn">(höher möglich)</span>':''} · Flugzeit ${f1(s.tau)} s · Streuung ±${Math.round(s.spread)} m</div>`;
-      if(!st.mag.length)fc+='<div class="warn">Magazin leer</div>';
-      else if(rdy>.05)fc+=`<div class="dim">Bereit in ${f1(rdy)} s</div>`;
+      const reach=ok&&!aimAt(t,st.set.v,.1);
+      fc=`<div class="l1 ${cls}">${ok?'LÖSUNG · ':''}${Math.round(s.d)} m daneben <span class="dim" style="font-weight:500;font-size:12px">(Toleranz ${TOL} m)</span></div>`+
+         `<div class="${cls}">${hint}</div>`+
+         `<div>Abfang in ${km(s.S[2])} Höhe${low}${FC.reach&&s.S[2]<Math.min(FC.reach.alt,pos(t,st.t)[2])-4000?' <span class="warn">(höher möglich)</span>':''} · Flugzeit ${f1(s.tau)} s · Streuung ±${Math.round(s.spread)} m</div>`;
+      if(!t.known)fc+='<div class="warn">Aufschalten erst nach der Analyse</div>';
+      else if(reach)fc+='<div class="warn">Noch außer Reichweite · Aufschaltung folgt automatisch</div>';
+      else if(rdy>.05)fc+=`<div class="dim">Geschütz schwenkt · ${f1(rdy)} s</div>`;
       if(ok&&!st.solOk)SFX.sol();
+      // Lösung + Analyse + Reichweite: Ziel wird automatisch aufgeschaltet
+      if(ok&&t.known&&!reach&&rdy<.05)engage(t);
     }
   }
   st.solOk=FC.ok;
   setTxt($('fc'),fc);
-  // Lösung halten
-  {const b=$('lock');setTxt(b.firstElementChild,st.lock?'HÄLT · '+f1(st.lock.until-st.t)+' s':'LÖSUNG HALTEN');
-    b.lastElementChild.style.width=st.lock?((st.lock.until-st.t)/HOLD*100)+'%':'0';b.classList.toggle('ready',FC.ok&&!st.lock);b.disabled=!st.lock&&!FC.ok}
+  // Aufschaltung
+  {const b=$('lock');setTxt(b.firstElementChild,st.lock?'FREIGEBEN · '+f1(st.lock.until-st.t)+' s':'NICHT AUFGESCHALTET');
+    b.lastElementChild.style.width=st.lock?((st.lock.until-st.t)/HOLD*100)+'%':'0';b.disabled=!st.lock}
   // Spielhilfe in Welle 1
   let tip='';
   if(cfg.tip&&st.wave===1&&t){
-    if(!t.known&&!st.anal)tip='Unbekannte Bedrohung. Tippe auf „Analyse".';
+    if(st.lock&&!st.mag.length&&!st.sh.length)tip='Aufgeschaltet! Jetzt Munition laden. Die Zeit läuft (Anleitung: Wirkungstabelle).';
+    else if(st.lock&&loaded()<st.mag.length&&!st.sh.length)tip='Lädt … Lade alles, was du brauchst, und feuere vor Ablauf.';
+    else if(st.lock&&!st.sh.length&&!st.q.length&&loaded()===st.mag.length)tip='Alles geladen. Drücke FEUER.';
+    else if(st.lock)tip='';
+    else if(!t.known&&!st.anal)tip='Unbekannte Bedrohung. Tippe auf „Analyse".';
     else if(!t.known)tip='Analyse läuft …';
-    else if(!st.mag.length&&!st.sh.length)tip='Metall ist dicht und zäh. Lade passende Geschosse ins Magazin (Anleitung: Wirkungstabelle).';
     else if(Math.abs(adiff(st.set.az,azOf(pos(t,st.t))))>8&&!FC.ok)tip='Drehe das Geschütz zur Bedrohung („Peilung" oder Azimut).';
-    else if(!FC.ok&&!st.lock&&!st.sh.length)tip='Stelle Elevation und v₀ so ein, dass der Fehlabstand grün wird. Achte auf links/rechts und höher/tiefer.';
-    else if(FC.ok&&!st.lock&&!st.sh.length&&!st.q.length)tip='Lösung gefunden. Tippe auf „Lösung halten“. Das Geschütz führt dann 15 s lang nach.';
-    else if(st.lock&&!st.sh.length&&!st.q.length)tip='Lösung wird gehalten. Feuere, solange der Balken läuft.';
+    else if(!FC.ok&&!st.sh.length)tip='Stelle Elevation und v₀ so ein, dass der Fehlabstand grün wird. Dann wird das Ziel aufgeschaltet.';
   }
   setTxt($('tip'),tip);$('tip').style.top=Math.round(SKY-($('tip').offsetHeight||0)-10)+'px';
 }
@@ -873,7 +900,8 @@ addEventListener('visibilitychange',()=>{if(document.hidden&&st?.run)$('pz').onc
 function syncOpts(){for(const k of['snd','vib','tip']){const b=$('o-'+k);b.setAttribute('aria-pressed',cfg[k]);b.textContent=cfg[k]?'An':'Aus'}}
 for(const k of['snd','vib','tip'])$('o-'+k).onclick=()=>{cfg[k]=!cfg[k];saveCfg();syncOpts();if(k==='vib')buzz(20)};
 syncOpts();
-$('codex').innerHTML='<tr><th></th>'+AK.map(k=>`<th>${AM[k].s}</th>`).join('')+'</tr>'+Object.keys(TT).map(k=>`<tr><td><b>${TT[k].n}</b><br><span class="small">${TT[k].sig}</span></td>`+AK.map(a=>{const v=CODEX[k][a];return`<td class="${/−25|−30|zerlegt|−3 Teile|Schild 2/.test(v)?'g':/prallt|geht durch|nur ohne/.test(v)?'r':''}">${v}</td>`}).join('')+'</tr>').join('');
+$('codex').innerHTML='<tr><th>Schicht</th>'+AK.map(k=>`<th>${AM[k].s}</th>`).join('')+'</tr>'+Object.keys(CODEX).map(k=>`<tr><td><b>${LAY[k].n}</b></td>`+AK.map(a=>{const v=CODEX[k][a];return`<td class="${/−25|−30|zerlegt|−3 Teile|offen|zerstört|−1 von 2/.test(v)?'g':/prallt|geht durch|geschluckt/.test(v)?'r':''}">${v}</td>`}).join('')+'</tr>').join('');
+$('threats').innerHTML='<tr><th>Bedrohung</th><th>Signatur</th><th>Schichten von außen nach innen</th></tr>'+Object.keys(TT).map(k=>{const T=TT[k],ex=T.mk();return`<tr><td><b>${T.n}</b>${T.hy?' <span class="small">(Hybrid)</span>':''}</td><td>${T.sig}</td><td>${ex.map(l=>LAY[l.k].n).join(' › ')}</td></tr>`}).join('');
 
 // ================= Installieren (PWA) =================
 let installEvt=null;
@@ -892,7 +920,7 @@ $('b-inst').onclick=async()=>{
 };
 if('serviceWorker' in navigator&&location.protocol==='https:')try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
-window.OW={get st(){return st},aimAt,missNow,solve,step,readyIn,fireSalvo,begin,ui,FC,AM,TT,spawn,pos,effect};
+window.OW={get st(){return st},engage,loseLock,aimAt,missNow,solve,step,readyIn,fireSalvo,begin,ui,FC,AM,TT,spawn,pos,effect};
 resize();toMenu();requestAnimationFrame(frame);
 }
 </script>
