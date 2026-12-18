@@ -106,14 +106,15 @@ ul{text-align:left;margin:0 0 14px;padding-left:20px;font-size:15px}li{margin:4p
   <h2>Anleitung</h2>
   <h3>Bedienung</h3>
   <ul>
-    <li><b>Tippe auf einen Brocken</b>, um ihn zu erfassen. Du siehst Material, Masse, Zustand, Ankunftszeit und seine volle Bahn.</li>
+    <li><b>Tippe auf einen Brocken</b>, um ihn zu erfassen. Du siehst Material, Masse, Zustand, Ankunftszeit und seine volle Bahn. Die nähere Kanone wird gewählt und grob auf ihn ausgerichtet.</li>
+    <li>Beim Zielen läuft die Zeit im <b>Zielmodus</b> mit 20 %. Er hält bis 2 s nach deiner letzten Eingabe an und endet mit dem Schuss.</li>
     <li><b>Ziehen zum Zielen</b> wie bei einer Schleuder. Nach dem Loslassen rechnet der Bahnrechner die Flugbahn aus.</li>
-    <li>Auf dem Planeten stehen <b>vier Kanonen</b>. Tippe eine an, um sie zu wählen. Jede behält ihr eigenes Ziel, ihre Munition und ihren Ladezustand. Der Ring zeigt, ob sie geladen ist (grün). So kannst du vorladen und schnell nacheinander aus verschiedenen Kanonen feuern.</li>
+    <li>Auf dem Planeten stehen <b>zwei Kanonen</b> auf gegenüberliegenden Seiten. Tippe eine an, um sie zu wählen. Jede behält ihr eigenes Ziel, ihre Munition und ihren Ladezustand. Der Ring zeigt, ob sie geladen ist (grün). So kannst du vorladen und schnell nacheinander aus verschiedenen Kanonen feuern.</li>
     <li>Jede <b>Kanone steht fest</b> auf dem Planeten und dreht sich mit ihm. Das Rohr schwenkt bis 80° zur Senkrechten. Flache Schüsse krümmt die Schwerkraft stark. Mit genug Tempo fliegst du sogar um den Planeten herum zu Zielen auf der anderen Seite.</li>
     <li>Wähle unten das <b>Geschoss</b>, warte bis es geladen ist, dann <b>Feuer</b>.</li>
     <li>Der <b>Abfangpunkt</b> markiert, wo sich deine Schussbahn und die Brockenbahn kreuzen, und sagt dir, ob dein Schuss zu früh oder zu spät dort ist. Der gestrichelte Kreis zeigt, wo der Brocken in dem Moment wirklich ist.</li>
     <li>Mit <b>Neigung −/+</b> und <b>Tempo −/+</b> stellst du fein nach. Gedrückt halten wiederholt.</li>
-    <li>Liegt eine Trefferlösung ganz nah an deinem Zug, <b>rastet das Ziel ein</b>, mit Klick und Vibration.</li>
+    <li>Liegt eine Trefferlösung nah an deinem Zug (±3°, Tempo ±3), <b>rastet das Ziel ein</b>, mit Klick und Vibration.</li>
   </ul>
   <h3>Physik</h3>
   <ul>
@@ -224,7 +225,7 @@ for(let i=0;i<220;i++)stars.push([Math.random()*2-1,Math.random()*2-1,Math.rando
 function fresh(){return{t:0,wave:0,score:0,hull:100,en:100,
   up:{cap:100,regen:9,pred:4,calc:.8,loadF:1,blast:1,shield:0},
   shots:[],rocks:[],parts:[],rings:[],pops:[],queue:[],spawnT:0,moonA:0,run:false,
-  ammo:'kg',loadT:0,sel:0,cans:[0,1,2,3].map(()=>({aim:{a:0,v:70,set:false},ammo:'kg',loadT:0,recoil:0})),fuse:3,lock:null,recoil:0,kick:[0,0],freeze:0,hurt:0,shake:0,acc:0,rpT:0}}
+  ammo:'kg',loadT:0,sel:0,cans:[0,1].map(()=>({aim:{a:0,v:70,set:false},ammo:'kg',loadT:0,recoil:0})),fuse:3,lock:null,recoil:0,kick:[0,0],freeze:0,hurt:0,shake:0,acc:0,rpT:0}}
 st=fresh();
 
 // ================= Physik =================
@@ -340,7 +341,8 @@ const curAm=()=>amBy(st.ammo);
 // Die Kanone steht fest auf dem Planeten und dreht sich mit ihm (ROT rad/s). Das Rohr schwenkt bis MAXT zur Senkrechten.
 // Schüsse starten deshalb meist schräg: Die Schwerkraft krümmt sie sichtbar, und die Drehung gibt ihnen Schwung mit.
 const ROT=.05,MAXT=80*Math.PI/180;
-const baseAng=(i=st.sel)=>-Math.PI/2+i*Math.PI/2+st.t*ROT; // vier Kanonen im Abstand von 90°
+const NC=2; // zwei Kanonen auf gegenüberliegenden Seiten: deckt den ganzen Himmel ab, aber nur eine Wahl statt drei
+const baseAng=(i=st.sel)=>-Math.PI/2+i*2*Math.PI/NC+st.t*ROT;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function curShot(){
   const A=curAm(),v=Math.min(aim.v,A.vmax),b=baseAng(),rel=Math.max(-MAXT,Math.min(MAXT,wrap(aim.a-b))),a=b+rel;
@@ -355,34 +357,49 @@ function setAim(d){
 }
 cv.addEventListener('pointerdown',e=>{if(!st.run)return;cv.setPointerCapture(e.pointerId);st.drag={x0:e.clientX,y0:e.clientY,x1:e.clientX,y1:e.clientY,id:e.pointerId,moved:false}});
 cv.addEventListener('pointermove',e=>{const d=st.drag;if(d&&e.pointerId===d.id){d.x1=e.clientX;d.y1=e.clientY;setAim(d)}});
+const hold=()=>{if(st.run)st.aimHold=2};
 const endDrag=e=>{const d=st.drag;if(!d||e.pointerId!==d.id)return;st.drag=null;
   if(!d.moved){ // Tippen: Kanone wählen oder Ziel erfassen
     const wx=(d.x0-W/2)/S,wy=(d.y0-CY)/S;
-    for(let i=0;i<4;i++){const b=baseAng(i),cx2=Math.cos(b)*R,cy2=Math.sin(b)*R;if(Math.hypot(wx-cx2,wy-cy2)<Math.max(14,30/S)){selCannon(i);return}}let bestR=null,bd=1e9;
+    for(let i=0;i<NC;i++){const b=baseAng(i),cx2=Math.cos(b)*R,cy2=Math.sin(b)*R;if(Math.hypot(wx-cx2,wy-cy2)<Math.max(14,30/S)){selCannon(i);return}}let bestR=null,bd=1e9;
     for(const r of st.rocks){const dd=Math.hypot(r.x-wx,r.y-wy)-r.r;if(dd<Math.max(14,22/S)&&dd<bd){bd=dd;bestR=r}}
-    st.lock=bestR;if(bestR)SFX.lock();return}
+    st.lock=bestR;if(bestR){SFX.lock();roughAim(bestR);hold()}return}
   st.calc=0; // Bahnrechner startet neu
-  snapAim();
+  snapAim();hold();
   try{localStorage.setItem('orbitwacht-aim',JSON.stringify(aim))}catch(x){}};
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 
 // Kanonenwahl: jede Kanone behält eigenes Ziel, eigene Munition und eigenen Ladezustand
-function selCannon(i){if(i===st.sel)return;const c=st.cans[st.sel];c.aim={a:aim.a,v:aim.v,set:true};c.ammo=st.ammo;c.loadT=st.loadT;c.recoil=st.recoil;
+function selCannon(i,quiet){if(i===st.sel)return;const c=st.cans[st.sel];c.aim={a:aim.a,v:aim.v,set:true};c.ammo=st.ammo;c.loadT=st.loadT;c.recoil=st.recoil;
   st.sel=i;const n=st.cans[i];if(!n.aim.set){n.aim={a:baseAng(i),v:aim.v,set:true}}aim.a=n.aim.a;aim.v=n.aim.v;st.ammo=n.ammo;st.loadT=n.loadT;st.recoil=n.recoil;
-  for(const b of $('ammo').children)b.setAttribute('aria-pressed',b.dataset.id===st.ammo);$('fz').hidden=!amBy(st.ammo).fuse;st.calc=0;SFX.lock()}
+  for(const b of $('ammo').children)b.setAttribute('aria-pressed',b.dataset.id===st.ammo);$('fz').hidden=!amBy(st.ammo).fuse;st.calc=0;if(!quiet)SFX.lock();hold()}
 // Feinjustierung: 0,5° bzw. 1 Tempo pro Tipp, gedrückt halten wiederholt
-function nudge(da,dv){if(!st.run)return;aim.a+=da*Math.PI/180;aim.v=Math.max(20,Math.min(150,aim.v+dv));st.calc=Math.min(st.calc,.6);SFX.tick();
+function nudge(da,dv){if(!st.run)return;hold();aim.a+=da*Math.PI/180;aim.v=Math.max(20,Math.min(150,aim.v+dv));st.calc=Math.min(st.calc,.6);SFX.tick();
   try{localStorage.setItem('orbitwacht-aim',JSON.stringify(aim))}catch(x){}}
 for(const [id,da,dv] of [['na',-.5,0],['np',.5,0],['vm',0,-1],['vp',0,1]]){const b=$(id);let to,iv;const stop=()=>{clearTimeout(to);clearInterval(iv)};
   b.addEventListener('pointerdown',e=>{e.preventDefault();nudge(da,dv);to=setTimeout(()=>iv=setInterval(()=>nudge(da,dv),70),350)});
   for(const x of['pointerup','pointerleave','pointercancel'])b.addEventListener(x,stop)}
+// Grobausrichtung beim Erfassen: Kanone wählen, die dem Brocken am nächsten steht, und das Rohr dorthin drehen,
+// wo der Brocken nach der geschätzten Flugzeit sein wird. Die Feinarbeit (Tempo, Timing) bleibt beim Spieler.
+function roughAim(r){
+  let bi=0,bd=9;for(let i=0;i<NC;i++){const d=Math.abs(wrap(Math.atan2(r.y,r.x)-baseAng(i)));if(d<bd){bd=d;bi=i}}
+  selCannon(bi,true);
+  // Neigung in 8°-Schritten durchprobieren und die mit der kleinsten Annäherung nehmen (Tempo bleibt wie eingestellt)
+  const b=baseAng();let best=null;
+  for(let deg=-80;deg<=80;deg+=8){aim.a=b+deg*Math.PI/180;const n=predict(curShot(),st.up.pred,true).near;if(n&&(!best||n.d<best.d))best={d:n.d,a:aim.a}}
+  if(best)aim.a=best.a;else{const p=rockAt(r,2)||[r.x,r.y];aim.a=Math.atan2(p[1]-Math.sin(b)*R,p[0]-Math.cos(b)*R)}
+  st.calc=0;snapAim();
+}
 // Magnetisches Einrasten: nach dem Loslassen sucht der Rechner ±1,5° um das Ziel nach einer Trefferlösung
 function snapAim(){
   const base=aim.a,want=st.lock;let found=null;
   const ok=h=>h&&(!want||h.src===want);
-  if(ok(predict(curShot(),st.up.pred).hit))return false;
-  for(let k=1;k<=6&&!found;k++)for(const sg of[-1,1]){aim.a=base+sg*k*.25*Math.PI/180;if(ok(predict(curShot(),st.up.pred).hit)){found=aim.a;break}}
-  aim.a=found??base;
+  if(ok(predict(curShot(),st.up.pred,true).hit))return false;
+  const v0=aim.v;let fv=v0;
+  for(let k=1;k<=6&&found==null;k++)for(const sg of[-1,1]){aim.a=base+sg*k*.5*Math.PI/180;if(ok(predict(curShot(),st.up.pred,true).hit)){found=aim.a;break}}
+  for(const dv of[3,-3]){if(found!=null)break;aim.v=Math.max(20,Math.min(150,v0+dv));
+    for(let k=0;k<=3&&found==null;k++)for(const sg of(k?[-1,1]:[1])){aim.a=base+sg*k*Math.PI/180;if(ok(predict(curShot(),st.up.pred,true).hit)){found=aim.a;fv=aim.v;break}}}
+  aim.a=found??base;aim.v=found!=null?fv:v0;
   if(found!=null){SFX.snap();buzz([12,40,12]);flash('Eingerastet: Trefferlösung');return true}
   return false;
 }
@@ -400,7 +417,7 @@ $('fire').onclick=()=>{
   if(st.loadT>0){flash('Lädt noch');return}
   if(s.cost>st.en){flash('Zu wenig Energie');return}
   st.en-=s.cost;st.shotId=(st.shotId||0)+1;st.shots.push({pint:dotDt(s.v),x:s.x,y:s.y,vx:s.vx,vy:s.vy,m:s.m,type:s.am.id,life:24,fuse:s.am.fuse?st.fuse:0,trail:[],id:st.shotId,puffT:0,pi:0});
-  st.loadT=s.am.load*st.up.loadF;
+  st.loadT=s.am.load*st.up.loadF;st.aimHold=0;
   st.recoil=1;st.kick=[-Math.cos(s.ang)*4*s.m**.5,-Math.sin(s.ang)*4*s.m**.5];
   for(let i=0;i<10;i++){const a=s.ang+(Math.random()-.5)*.9,v=20+Math.random()*50;st.parts.push({x:s.x,y:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.25+Math.random()*.2,col:i%2?'#fff3c4':s.am.col})}
   SFX.fire(s.m);buzz(20);
@@ -475,7 +492,10 @@ function update(dt){
   for(const g of st.rings){g.l-=rdt;g.r+=rdt*60}st.rings=st.rings.filter(g=>g.l>0);
   if(st.calc<1)st.calc=Math.min(1,st.calc+rdt/(st.up.calc*cfg.speed));
   if(st.freeze>0){st.freeze-=rdt;return} // Hit-Stop
-  if(st.drag)dt*=0.35; // Zeitlupe beim Zielen
+  // Zielmodus: Während du ziehst, feinjustierst oder ein Ziel erfasst, läuft die Zeit mit 20 %.
+  // Er hält 2 s nach der letzten Eingabe an und endet sofort mit dem Schuss.
+  if(st.aimHold>0)st.aimHold-=rdt/cfg.speed;
+  if(st.drag||st.aimHold>0)dt*=0.2;
   st.t+=dt;
   st.en=Math.min(st.up.cap,st.en+st.up.regen*dt);
   if(st.loadT>0){st.loadT-=dt;if(st.loadT<=0)SFX.load()}
@@ -615,7 +635,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')try{navigator.serv
 // ================= Zeichnen =================
 let PC=null; // Zwischenspeicher der Schussvorschau
 const dotDt=v=>Math.min(.5,Math.max(.08,14/(v*S))); // Zeit zwischen zwei Spurpunkten
-function predict(s,dur){
+function predict(s,dur,quick){ // quick: ohne Abfangpunkt und Punktspur (für die Einrast-Suche)
   const b={x:s.x,y:s.y,vx:s.vx,vy:s.vy};let ma=st.moonA;const pts=[],trk=[];let hit=null,near=null,burstAt=null;
   const every=Math.max(1,Math.round(dotDt(s.v)/DT)),lock=st.lock,steps=Math.round(dur/DT),fut=st.rocks.map(r=>({m:r.m,r:r.r,x:r.x,y:r.y,dead:false,src:r})),futH=heavyOf(fut);
   for(let i=0;i<steps;i++){ma+=moonW*DT;const tau=(i+1)*DT;
@@ -628,7 +648,7 @@ function predict(s,dur){
     if(i%2===0){
       if(lock){const f=fut.find(f=>f.src===lock);if(f&&!f.dead){const dd=Math.hypot(b.x-f.x,b.y-f.y)-f.r;if(!near||dd<near.d)near={d:dd,t:tau}}}
       const f=fut.find(f=>!f.dead&&Math.hypot(b.x-f.x,b.y-f.y)<f.r+2);if(f){hit={x:b.x,y:b.y,r:f.r,t:tau,src:f.src};break}}}
-  return{pts,hit,near,burstAt,icpt:intercept(trk)};
+  return{pts,hit,near,burstAt,icpt:quick?null:intercept(trk)};
 }
 // Abfangpunkt: Stelle, an der sich Schussbahn und Brockenbahn räumlich am nächsten kommen.
 // dt = Ankunft Brocken − Ankunft Schuss (> 0: Schuss zu früh, < 0: Schuss zu spät)
@@ -702,7 +722,7 @@ function draw(){
   g.restore();
   // Kanone mit Rückstoß; Rohrfarbe = gewähltes Geschoss
   const rc=st.recoil*st.recoil*5;
-  for(let i=0;i<4;i++){if(i===st.sel)continue; // geparkte Kanonen: Rohr in gespeicherter Richtung, Ring = Ladezustand
+  for(let i=0;i<NC;i++){if(i===st.sel)continue; // geparkte Kanonen: Rohr in gespeicherter Richtung, Ring = Ladezustand
     const c=st.cans[i],b=baseAng(i),tx=Math.cos(b)*(R+1),ty=Math.sin(b)*(R+1),rel=c.aim.set?Math.max(-MAXT,Math.min(MAXT,wrap(c.aim.a-b))):0;
     g.save();g.translate(tx,ty);g.scale(1.5,1.5);g.rotate(b+rel);g.fillStyle='#8a7a5a';g.fillRect(0,-3,12,6);g.fillStyle=amBy(c.ammo).col;g.fillRect(9,-3,3,6);g.restore();
     g.save();g.translate(tx,ty);g.scale(1.5,1.5);g.rotate(b);g.fillStyle='#8a7a5a';g.beginPath();g.arc(0,0,6,-Math.PI/2,Math.PI/2);g.fill();g.restore();
@@ -760,7 +780,7 @@ function draw(){
     g.fillStyle='#fff';g.beginPath();g.arc(d.x0,d.y0,5,0,7);g.fill()}
   // Kanonennummern
   g.font='700 12px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';
-  for(let i=0;i<4;i++){const b=baseAng(i),px=W/2+Math.cos(b)*(R*S+26)+st.kick[0],py=CY+Math.sin(b)*(R*S+26)+st.kick[1];
+  for(let i=0;i<NC;i++){const b=baseAng(i),px=W/2+Math.cos(b)*(R*S+26)+st.kick[0],py=CY+Math.sin(b)*(R*S+26)+st.kick[1];
     g.fillStyle=i===st.sel?'#ffb13b':'#e8ecff88';g.fillText(String(i+1),px,py)}
   g.textBaseline='alphabetic';
   // Randmarker
@@ -777,6 +797,7 @@ function draw(){
   for(const q of st.pops){g.globalAlpha=Math.min(1,q.t*1.5);g.font='700 15px "Chakra Petch",sans-serif';g.fillStyle='#7dffb0';
     const hw=g.measureText(q.txt).width/2+10,lx=Math.max(hw,Math.min(W-hw,q.x)),ly=Math.max(76,Math.min(H-PH-14,q.y));g.fillText(q.txt,lx,ly-(1.4-q.t)*24);g.globalAlpha=1}
   if(msgT>0){g.globalAlpha=Math.min(1,msgT);g.font='700 17px "Chakra Petch",sans-serif';g.textAlign='center';g.fillStyle='#ffb13b';g.fillText(msg,W/2,Math.max(70,CY-R*S-34));g.globalAlpha=1}
+  if(st.run&&(st.drag||st.aimHold>0)){g.font='700 12px "Chakra Petch",sans-serif';g.textAlign='center';g.fillStyle='#5fe1ff';g.fillText('ZIELMODUS · Zeit 20 %',W/2,58)}
   if(st.hurt>0){const v=g.createRadialGradient(W/2,CY,Math.min(W,H)*.3,W/2,CY,Math.max(W,H)*.75);v.addColorStop(0,'#ff3b3000');v.addColorStop(1,'#ff3b30'+Math.round(st.hurt*120).toString(16).padStart(2,'0'));g.fillStyle=v;g.fillRect(0,0,W,H)}
   // Panel: Zieldaten, Bahnrechner, Feuer
   const lab=cur.v<vOrb?'fällt zurück':cur.v<vEsc?'Orbit':'Flucht';
