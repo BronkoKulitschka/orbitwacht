@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Orbitwacht</title>
+<meta name="claude:search" content="Orbitwacht ist ein Physik-Verteidigungsspiel für das Handy. Man verteidigt einen Heimatplaneten mit einer Planetenkanone gegen große Brocken aus Stein, Eis und Metall sowie Trümmerringe; Gravitation von Planet, Mond und Brocken, Atmosphärenbremsung und Impuls bestimmen jede Flugbahn. Man erfasst Ziele, wählt eine von vier Geschossarten, zielt per Ziehen und feuert per Button. Dunkler Weltraum mit leuchtenden Bahnlinien.">
+<meta name="theme-color" content="#05070f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05070f;--ink:#e8ecff;--acc:#ffb13b;--cy:#5fe1ff;--red:#ff5a4e;--pn:#141a33}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Chakra Petch",system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;font-weight:700;font-size:17px;min-height:48px;padding:10px 22px;border-radius:12px;border:0;background:var(--acc);color:#1a1000;cursor:pointer}
+button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+#hud{position:fixed;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 12px 0;display:flex;gap:10px;align-items:center;pointer-events:none;font-size:14px}
+.bar{flex:1;height:10px;border-radius:5px;background:#ffffff1a;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+#hull i{background:var(--red)}#en i{background:var(--cy)}
+.lbl{white-space:nowrap}
+#pz{pointer-events:auto;min-height:36px;min-width:40px;padding:4px 10px;font-size:15px;background:#ffffff14;color:var(--ink);border-radius:8px}
+#pan{position:fixed;left:0;right:0;bottom:0;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:#0b1022f2;border-top:1px solid #ffffff1c;display:grid;gap:8px}
+#ammo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#ammo button{min-height:46px;padding:4px 2px;font-size:13px;line-height:1.15;background:var(--pn);color:var(--ink);border:1px solid #ffffff22;border-radius:10px}
+#ammo button small{display:block;font-weight:500;opacity:.7;font-size:11px}
+#ammo button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc)}
+#row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+#rd,#tgt{font-size:12.5px;line-height:1.35}
+#tgt{color:var(--acc);min-height:1.35em}
+#fz{display:flex;align-items:center;gap:4px;margin-left:6px}#fz b{white-space:nowrap}
+#fz[hidden]{display:none}
+#fine{display:flex;align-items:center;gap:4px;font-size:12px;flex-wrap:nowrap;overflow-x:auto}
+#fine button{min-height:36px;min-width:36px;flex:none;padding:0;font-size:17px;background:var(--pn);color:var(--ink);border:1px solid #ffffff22;border-radius:8px}
+#fine span{margin-left:4px}
+#fz button{min-height:34px;min-width:40px;padding:0;font-size:18px;background:var(--pn);color:var(--ink);border:1px solid #ffffff22;border-radius:8px}
+#fire{min-height:68px;min-width:112px;border-radius:34px;font-size:19px;transition:transform .08s;background:linear-gradient(90deg,var(--acc) var(--p,100%),#6b5530 var(--p,100%))}
+#fire:active:not(:disabled){transform:scale(.93)}
+#fire:disabled{color:#3a2a10;opacity:.8}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#05070fcc;backdrop-filter:blur(3px);overflow:auto}
+.ov[hidden]{display:none}
+.card{max-width:460px;width:100%;text-align:center;margin:auto}
+.ov .card{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
+h1{font-size:52px;line-height:1.05;margin:0 0 6px;color:var(--acc);text-shadow:0 0 28px #ffb13b55}
+h2{font-size:28px;line-height:1.1;margin:0 0 10px}
+h3{font-size:17px;margin:14px 0 4px;color:var(--acc);text-align:left}
+.card p{margin:0 0 12px;opacity:.9}
+.tag{font-size:17px;margin-bottom:22px!important}
+ul{text-align:left;margin:0 0 14px;padding-left:20px;font-size:15px}li{margin:4px 0}
+.stack{display:grid;gap:10px;max-width:300px;margin:0 auto}
+.ghost{background:var(--pn);color:var(--ink);border:1px solid #ffffff22}
+.big{font-size:22px;min-height:60px}
+.small{font-size:13px;opacity:.65}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff14;text-align:left}
+.seg{display:flex;gap:6px}.seg button,.tg{min-height:44px;padding:8px 14px;font-size:15px;background:var(--pn);color:var(--ink);border:1px solid #ffffff22}
+.seg button[aria-pressed=true],.tg[aria-pressed=true]{background:var(--acc);color:#1a1000;border-color:var(--acc)}
+.ups{display:grid;gap:10px;margin-top:8px}
+.ups button{background:var(--pn);color:var(--ink);text-align:left;border:1px solid #ffffff22;font-weight:500}
+.ups b{display:block;color:var(--acc);font-size:17px}
+.mat{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:2px 6px;font-size:13px;text-align:center;margin-bottom:12px}
+.mat b{font-weight:700}.mat .g{color:#7dffb0}.mat .r{color:#ff8a7e}
+@media(prefers-reduced-motion:reduce){.ov .card{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <span class="lbl" id="wv">Welle 1</span>
+  <div class="bar" id="hull" title="Hülle"><i></i></div>
+  <div class="bar" id="en" title="Energie"><i></i></div>
+  <span class="lbl" id="sc">0</span>
+  <button id="pz" aria-label="Pause">II</button>
+</div>
+<div id="pan">
+  <div id="ammo"></div>
+  <div id="fine"><span>Neigung</span><button id="na" aria-label="Neigung kleiner">−</button><button id="np" aria-label="Neigung größer">+</button><span>Tempo</span><button id="vm" aria-label="Tempo kleiner">−</button><button id="vp" aria-label="Tempo größer">+</button>
+    <span id="fz" hidden>Zünder <button id="fm" aria-label="Zünder früher">−</button><b id="fv">3,0 s</b><button id="fp" aria-label="Zünder später">+</button></span></div>
+  <div id="row2">
+    <div>
+      <div id="tgt"></div>
+      <div id="rd"></div>
+    </div>
+    <button id="fire">Feuer</button>
+  </div>
+</div>
+
+<div class="ov" id="menu"><div class="card">
+  <h1>Orbitwacht</h1>
+  <p class="tag">Schütze deinen Planeten. Mit Physik statt Glück.</p>
+  <div class="stack">
+    <button id="go" class="big">Spielen</button>
+    <button id="b-how" class="ghost">Anleitung</button>
+    <button id="b-opt" class="ghost">Einstellungen</button>
+    <button id="b-inst" class="ghost">App installieren</button>
+  </div>
+  <p class="small" id="best" style="margin-top:16px"></p>
+</div></div>
+
+<div class="ov" id="how" hidden><div class="card">
+  <h2>Anleitung</h2>
+  <h3>Bedienung</h3>
+  <ul>
+    <li><b>Tippe auf einen Brocken</b>, um ihn zu erfassen. Du siehst Material, Masse, Zustand, Ankunftszeit und seine volle Bahn. Die nähere Kanone wird gewählt und grob auf ihn ausgerichtet.</li>
+    <li>Beim Zielen läuft die Zeit im <b>Zielmodus</b> mit 20 %. Er hält bis 2 s nach deiner letzten Eingabe an und endet mit dem Schuss.</li>
+    <li><b>Ziehen zum Zielen</b> wie bei einer Schleuder. Nach dem Loslassen rechnet der Bahnrechner die Flugbahn aus.</li>
+    <li>Auf dem Planeten stehen <b>zwei Kanonen</b> auf gegenüberliegenden Seiten. Tippe eine an, um sie zu wählen. Jede behält ihr eigenes Ziel, ihre Munition und ihren Ladezustand. Der Ring zeigt, ob sie geladen ist (grün). So kannst du vorladen und schnell nacheinander aus verschiedenen Kanonen feuern.</li>
+    <li>Jede <b>Kanone steht fest</b> auf dem Planeten und dreht sich mit ihm. Das Rohr schwenkt bis 80° zur Senkrechten. Flache Schüsse krümmt die Schwerkraft stark. Mit genug Tempo fliegst du sogar um den Planeten herum zu Zielen auf der anderen Seite.</li>
+    <li>Wähle unten das <b>Geschoss</b>, warte bis es geladen ist, dann <b>Feuer</b>.</li>
+    <li>Der <b>Abfangpunkt</b> markiert, wo sich deine Schussbahn und die Brockenbahn kreuzen, und sagt dir, ob dein Schuss zu früh oder zu spät dort ist. Der gestrichelte Kreis zeigt, wo der Brocken in dem Moment wirklich ist.</li>
+    <li>Mit <b>Neigung −/+</b> und <b>Tempo −/+</b> stellst du fein nach. Gedrückt halten wiederholt.</li>
+    <li>Liegt eine Trefferlösung nah an deinem Zug (±3°, Tempo ±3), <b>rastet das Ziel ein</b>, mit Klick und Vibration.</li>
+  </ul>
+  <h3>Physik</h3>
+  <ul>
+    <li>Planet, Mond und große Brocken ziehen an allem. Die Atmosphäre bremst, was ihr zu nahe kommt.</li>
+    <li>Zersprengte Brocken hinterlassen <b>Trümmer</b>. Entstehen sie nahe am Planeten oder am Mond auf einer gebundenen Bahn, fangen sie sich gegenseitig ein und bilden einen <b>Ring</b>. Er blockiert Schüsse, sinkt langsam ab und muss geräumt werden. Am besten mit dem Zeitzünder.</li>
+    <li>Energie kostet <b>½·m·v²</b>. Schwere Geschosse und hohes Tempo sind teuer.</li>
+    <li>Jeder Treffer überträgt Impuls und beschädigt die Struktur. Ist sie zerstört, zerbricht der Brocken.</li>
+    <li>Ein Brocken gilt als abgewehrt, wenn er das Bild mit Fluchtgeschwindigkeit oder auf einer sicheren Umlaufbahn verlässt, weiter als der Startkreis hinausfliegt oder erst in mehr als 12 s zurückkäme. Sonst kehrt er zurück (↩). Trümmer außerhalb der Ringzonen verschwinden. Ringe bleiben über das Wellenende hinaus bestehen.</li>
+  </ul>
+  <h3>Was wirkt wogegen</h3>
+  <div class="mat" id="mtab"></div>
+  <button class="back ghost">Zurück</button>
+</div></div>
+
+<div class="ov" id="opt" hidden><div class="card">
+  <h2>Einstellungen</h2>
+  <div class="opt"><span>Ton</span><button class="tg" id="o-snd" aria-pressed="true">An</button></div>
+  <div class="opt"><span>Vibration</span><button class="tg" id="o-vib" aria-pressed="true">An</button></div>
+  <div class="opt"><span>Spieltempo</span><div class="seg" id="o-spd"><button data-v="0.55">Ruhig</button><button data-v="0.7">Normal</button><button data-v="0.9">Schnell</button></div></div>
+  <p></p>
+  <button class="back ghost">Zurück</button>
+</div></div>
+
+<div class="ov" id="inst" hidden><div class="card">
+  <h2>App installieren</h2>
+  <p id="insttxt"></p>
+  <button class="back ghost">Zurück</button>
+</div></div>
+
+<div class="ov" id="pause" hidden><div class="card">
+  <h2>Pause</h2>
+  <div class="stack">
+    <button id="b-res" class="big">Weiter</button>
+    <button id="b-rst" class="ghost">Neu starten</button>
+    <button class="ghost tomenu">Hauptmenü</button>
+  </div>
+</div></div>
+
+<div class="ov" id="up" hidden><div class="card">
+  <h2 id="upt">Welle geschafft</h2>
+  <p>Wähle ein Upgrade</p>
+  <div class="ups" id="upl"></div>
+</div></div>
+
+<div class="ov" id="over" hidden><div class="card">
+  <h2>Planet verloren</h2>
+  <p id="ovt"></p>
+  <div class="stack"><button id="again" class="big">Nochmal</button><button class="ghost tomenu">Hauptmenü</button></div>
+</div></div>
+
+<script>
+{
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const hot=window.claude?.hot;
+
+// ================= Konfiguration =================
+const VIEW=440, SPAWN=780;       // sichtbarer Weltradius / Startabstand der Angreifer
+const KM=100;                    // 1 Welteinheit = 100 km
+const R=90, GM=300000;           // Planet: v_orbit(Oberfläche)≈58, v_flucht≈82
+const vOrb=Math.sqrt(GM/R), vEsc=Math.sqrt(2*GM/R);
+const MOON={r:380,R:18,GM:22000};
+const moonW=Math.sqrt(GM/MOON.r)/MOON.r;
+const K=0.0022;                  // Energie pro (m·v²)
+const DT=1/120;                  // fester Physikschritt
+const RG=60;
+const DEBRIS_V=22;               // maximale Streugeschwindigkeit der Trümmer                     // Gravitationsparameter pro Masseneinheit eines Brockens
+const ATM={H:12,CD:.6};          // Atmosphäre: Skalenhöhe und Bremsbeiwert
+const EXO={k:.004,H:75,top:300};  // dünne, weit reichende Exosphäre: bremst vor allem kleine Trümmer
+// Ballistischer Faktor cd: Bremsung ∝ Fläche/Masse ∝ 1/Radius. Kleine Trümmer werden stark gebremst,
+// große Brocken kaum. So können Trümmer eingefangen werden und einen Ring bilden (Aerocapture).
+const CD_RUB=2;
+// Ringzone (innerhalb ~4 Planetenradien bzw. der Hill-Sphäre des Mondes): Trümmer stoßen dort ständig unelastisch
+// aneinander. Das dämpft Abweichungen von der Kreisbahn, die Wolke flacht zu einem Ring ab (wie bei echten Planetenringen).
+// Vereinfachung: statt jeden Stoß zu rechnen, zieht eine Dämpfung die Geschwindigkeit langsam zur lokalen Kreisbahn.
+const RINGZ={max:R*2.8,moonMax:55,k:.3};
+const cfg={snd:true,vib:true,speed:0.7};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('orbitwacht-cfg')||'{}'))}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem('orbitwacht-cfg',JSON.stringify(cfg))}catch(e){}};
+
+// Materialien: rf = Radiusfaktor (Dichte), tough = Struktur pro Masse, mult = Schadensfaktor je Geschoss
+const MAT={
+  stone:{n:'Stein',rf:4.2,tough:14,c:['#b39b84','#8f7a66'],mult:{kg:1,pn:1.2,sk:2.2,fr:.8}},
+  ice:  {n:'Eis',rf:5.3,tough:8,c:['#d6efff','#9cc8e8'],mult:{kg:1,pn:.7,sk:2.5,fr:1.7}},
+  metal:{n:'Metall',rf:3.2,tough:28,c:['#9aa3b0','#5d6570'],mult:{kg:.6,pn:1.9,sk:.5,fr:.3}},
+  rubble:{n:'Geröll',rf:4.2,tough:6,c:['#a08f7c','#7a6b5b'],mult:{kg:1,pn:1,sk:2,fr:2}},
+};
+// Geschosse
+const AM=[
+  {id:'kg',n:'Kinetik',m:1,vmax:150,load:.7,col:'#fff3c4'},
+  {id:'pn',n:'Penetrator',m:3,vmax:110,load:2,col:'#ff9d5c'},
+  {id:'sk',n:'Sprengkopf',m:1.5,vmax:130,load:1.5,col:'#ff5a4e',blast:24},
+  {id:'fr',n:'Zeitzünder',m:1.2,vmax:140,load:1.3,col:'#7dffb0',fuse:true},
+];
+const amBy=id=>AM.find(a=>a.id===id);
+
+// ================= Bildschirm =================
+let W,H,DPR,S,CY,PH=150,baseS,Z=1;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
+  const top=40;PH=$('pan').offsetHeight||150;const ah=H-top-PH;CY=top+ah/2;baseS=Math.min(W,ah)/2/VIEW;S=baseS/Z;}
+const onScreen=(x,y,m=0)=>{const px=W/2+x*S,py=CY+y*S;return px>-m&&px<W+m&&py>40-m&&py<H-PH+m};
+function edgePos(x,y){const px=W/2+x*S,py=CY+y*S;return[Math.max(16,Math.min(W-16,px)),Math.max(56,Math.min(H-PH-16,py))]}
+addEventListener('resize',resize);resize();
+
+let st,best=0,stars=[];
+try{best=+localStorage.getItem('orbitwacht-best')||0}catch(e){}
+for(let i=0;i<220;i++)stars.push([Math.random()*2-1,Math.random()*2-1,Math.random()*1.4+.2,Math.random()]);
+function fresh(){return{t:0,wave:0,score:0,hull:100,en:100,
+  up:{cap:100,regen:9,pred:4,calc:.8,loadF:1,blast:1,shield:0},
+  shots:[],rocks:[],parts:[],rings:[],pops:[],queue:[],spawnT:0,moonA:0,run:false,
+  ammo:'kg',loadT:0,sel:0,cans:[0,1].map(()=>({aim:{a:0,v:70,set:false},ammo:'kg',loadT:0,recoil:0})),fuse:3,lock:null,recoil:0,kick:[0,0],freeze:0,hurt:0,shake:0,acc:0,rpT:0}}
+st=fresh();
+
+// ================= Physik =================
+function moonPos(a){return[Math.cos(a)*MOON.r,Math.sin(a)*MOON.r]}
+function accel(x,y,vx,vy,ma,cd=1,ring=false){
+  let d2=x*x+y*y,d=Math.sqrt(d2),f=GM/(d2*d);let ax=-x*f,ay=-y*f;
+  if(d<R+EXO.top){const rho=(Math.exp(-(d-R)/ATM.H)*ATM.CD+EXO.k*Math.exp(-(d-R)/EXO.H))*cd;ax-=vx*rho;ay-=vy*rho} // Luftwiderstand
+  const [mx,my]=moonPos(ma);const dx=x-mx,dy=y-my,dm2=dx*dx+dy*dy,dm=Math.sqrt(dm2),fm=MOON.GM/(dm2*dm);
+  ax-=dx*fm;ay-=dy*fm;
+  if(ring){ // Kollisionsdämpfung in der Ringzone, Umlaufsinn bleibt erhalten
+    if(d<RINGZ.max&&d>R+8){const h=x*vy-y*vx,sg=h<0?-1:1,vc=Math.sqrt(GM/d);ax+=(-y/d*vc*sg-vx)*RINGZ.k;ay+=(x/d*vc*sg-vy)*RINGZ.k}
+    else if(dm<RINGZ.moonMax&&dm>MOON.R+4){const mvx=-Math.sin(ma)*moonW*MOON.r,mvy=Math.cos(ma)*moonW*MOON.r,rvx=vx-mvx,rvy=vy-mvy,h=dx*rvy-dy*rvx,sg=h<0?-1:1,vc=Math.sqrt(MOON.GM/dm);
+      ax+=(mvx-dy/dm*vc*sg-vx)*RINGZ.k;ay+=(mvy+dx/dm*vc*sg-vy)*RINGZ.k}}
+  return[ax,ay];
+}
+function step(b,ma,ex=0,ey=0,h=DT){ // semi-implizites Euler; ex/ey: Anziehung durch Brocken
+  const[ax,ay]=accel(b.x,b.y,b.vx,b.vy,ma,b.cd,b.ring);b.vx+=(ax+ex)*h;b.vy+=(ay+ey)*h;b.x+=b.vx*h;b.y+=b.vy*h;
+}
+// Anziehung durch große Brocken: GM = m·RG, geglättet mit dem Brockenradius
+function rockAcc(x,y,list,self){let ax=0,ay=0;
+  for(const o of list){if(o===self||o.dead)continue;const dx=x-o.x,dy=y-o.y,d2=dx*dx+dy*dy+o.r*o.r,f=o.m*RG/(d2*Math.sqrt(d2));ax-=dx*f;ay-=dy*f}
+  return[ax,ay]}
+const heavyOf=l=>l.filter(r=>r.m>=10);
+
+// Bahnvorschau aller Brocken (15 s, inkl. Mond, Atmosphäre, gegenseitiger Anziehung)
+const PH_R=1/30,PN_R=Math.round(15/PH_R);
+function predictRocks(){
+  const B=st.rocks.map(r=>({x:r.x,y:r.y,vx:r.vx,vy:r.vy,m:r.m,r:r.r,cd:r.cd,ring:r.ring,dead:false,path:[],imp:-1}));let ma=st.moonA;const src=heavyOf(B);let acc;
+  for(let i=0;i<PN_R;i++){ma+=moonW*PH_R;
+    if(i%3===0)acc=B.map(b=>b.dead?null:rockAcc(b.x,b.y,src,b));
+    B.forEach((b,j)=>{if(b.dead||(b.ring&&i>=150))return; /* Trümmer nur 5 s voraus: spart Rechenzeit */step(b,ma,acc[j][0],acc[j][1],PH_R);b.path.push(b.x,b.y);
+      if(Math.hypot(b.x,b.y)<R+b.r*.6){b.dead=true;b.imp=i}})}
+  st.rocks.forEach((r,j)=>{r.path=B[j].path;r.imp=B[j].imp;r.pt0=st.t});
+  st.rpT=.25;
+}
+// Bahnkurve abgefeuerter Geschosse (bis 8 s bzw. bis Zünder), mit Brocken-Anziehung und Treffererkennung
+function predictShots(){
+  const h=PH_R;
+  for(const s of st.shots){if(s.type==='frag'){s.path=null;continue}
+    const b={x:s.x,y:s.y,vx:s.vx,vy:s.vy,cd:1};let ma=st.moonA;const P=[];s.hitAt=null;s.burstAt=null;
+    const fut=st.rocks.map(r=>({m:r.m,r:r.r,x:r.x,y:r.y,dead:false,src:r})),futH=heavyOf(fut);
+    const end=Math.min(8,s.life,s.fuse>0?s.fuse:99);
+    for(let tau=h;tau<=end+1e-6;tau+=h){ma+=moonW*h;
+      for(const f of fut){const p=rockAt(f.src,tau);if(p){f.x=p[0];f.y=p[1]}else f.dead=true}
+      const[ex,ey]=rockAcc(b.x,b.y,futH,null);step(b,ma,ex,ey,h);P.push(b.x,b.y);
+      if(Math.hypot(b.x,b.y)<R)break;
+      const f=fut.find(f=>!f.dead&&Math.hypot(b.x-f.x,b.y-f.y)<f.r+2);if(f){s.hitAt={x:b.x,y:b.y,r:f.r};break}}
+    if(s.fuse>0&&s.fuse<=8&&!s.hitAt)s.burstAt={x:b.x,y:b.y};
+    s.path=P;s.pt0=st.t}
+}
+function rockAt(r,tau){if(!r.path)return null;const k=Math.round((st.t-r.pt0+tau)/PH_R)-1;
+  if(k<0)return[r.x,r.y];if(2*k+1>=r.path.length)return null;return[r.path[2*k],r.path[2*k+1]]}
+
+// ================= Feedback: Vibration und Ton =================
+const buzz=p=>{if(cfg.vib)try{navigator.vibrate?.(p)}catch(e){}};
+let AC=null;
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume?.()}catch(e){}}
+function tone(f0,f1,dur,type='sine',vol=.2){
+  if(!cfg.snd||!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur);
+}
+function noise(dur,vol=.25,freq=900){
+  if(!cfg.snd||!AC)return;const t=AC.currentTime,n=AC.sampleRate*dur|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;
+  const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;
+  src.connect(f).connect(g).connect(AC.destination);src.start(t);
+}
+const SFX={
+  fire:m=>{tone(180/m**.3,45,.22,'triangle',.35);noise(.12,.18,1400)},
+  deflect:()=>{tone(900,500,.07,'square',.06);buzz(12)},
+  crack:()=>{noise(.25,.3,2200);tone(300,90,.2,'triangle',.15);buzz([18,30,18])},
+  blast:()=>{noise(.35,.4,1200);tone(140,40,.3,'sine',.3);buzz(30)},
+  fuse:()=>{noise(.15,.25,3000);buzz(10)},
+  impact:()=>{noise(.6,.5,500);tone(90,30,.5,'sine',.5);buzz(140)},
+  tick:()=>{tone(1400,1400,.03,'square',.04);buzz(6)},
+  load:()=>{tone(600,900,.06,'square',.05)},
+  lock:()=>{tone(1200,1600,.08,'triangle',.08);buzz(8)},
+  snap:()=>{tone(1800,2400,.05,'square',.05);setTimeout(()=>tone(2400,2400,.05,'square',.05),70)},
+  away:()=>{tone(500,1100,.18,'triangle',.12);buzz(15)},
+  wave:()=>{[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,f,.18,'triangle',.12),i*110))},
+};
+
+// ================= Wellen =================
+function mkRock(x,y,vx,vy,m,mat){
+  const M=MAT[mat],r=M.rf*Math.cbrt(m),pts=[];for(let i=0;i<11;i++)pts.push(.78+Math.random()*.32);
+  return{x,y,vx,vy,m,mat,r,pts,cd:mat==='rubble'?CD_RUB:Math.min(1,4/r),ring:mat==='rubble',rot:Math.random()*6,spin:(Math.random()-.5)*.8,hit:0,dmg:0};
+}
+function startWave(){
+  st.wave++;const n=st.wave;st.queue=[];
+  const cnt=2+Math.floor(n*.6); // wenige, dafür große Brocken
+  for(let i=0;i<cnt;i++){
+    const m=Math.round(12+Math.random()*Math.min(48,8+n*6));
+    const r=Math.random();let mat='stone';
+    if(n>=2&&r<.3)mat='ice';else if(n>=3&&r<.55)mat='metal';
+    st.queue.push({m,mat,delay:i*Math.max(3.5,7-n*.3)+Math.random()*1.5});
+  }
+  st.spawnT=0;
+}
+function spawnRock(q){
+  const a=Math.random()*Math.PI*2,d=SPAWN,x=Math.cos(a)*d,y=Math.sin(a)*d;
+  // Anflug mit Drehimpuls: Ziel-Periapsis rp zwischen 0 und 2,3 R. Nahe Parabelbahn gilt h ≈ √(2·GM·rp) = d·v·sin(Versatz).
+  // Etwa die Hälfte trifft den Planeten, der Rest streift ihn: dort entstehen beim Zersprengen leicht Trümmerringe.
+  const sp=9+Math.random()*7+st.wave*1,rp=Math.random()*R*2.3,off=Math.asin(Math.min(.9,Math.sqrt(2*GM*rp)/(d*sp)))*(Math.random()<.5?-1:1);
+  const ang=Math.atan2(-y,-x)+off;
+  st.rocks.push(mkRock(x,y,Math.cos(ang)*sp,Math.sin(ang)*sp,q.m,q.mat));
+}
+
+// ================= Eingabe =================
+const aim={a:-Math.PI/2,v:70};
+try{const c=JSON.parse(localStorage.getItem('orbitwacht-aim')||'null');if(c&&isFinite(c.a)&&isFinite(c.v))Object.assign(aim,c)}catch(e){}
+const curAm=()=>amBy(st.ammo);
+// Die Kanone steht fest auf dem Planeten und dreht sich mit ihm (ROT rad/s). Das Rohr schwenkt bis MAXT zur Senkrechten.
+// Schüsse starten deshalb meist schräg: Die Schwerkraft krümmt sie sichtbar, und die Drehung gibt ihnen Schwung mit.
+const ROT=.05,MAXT=80*Math.PI/180;
+const NC=2; // zwei Kanonen auf gegenüberliegenden Seiten: deckt den ganzen Himmel ab, aber nur eine Wahl statt drei
+const baseAng=(i=st.sel)=>-Math.PI/2+i*2*Math.PI/NC+st.t*ROT;
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function curShot(){
+  const A=curAm(),v=Math.min(aim.v,A.vmax),b=baseAng(),rel=Math.max(-MAXT,Math.min(MAXT,wrap(aim.a-b))),a=b+rel;
+  const ux=Math.cos(a),uy=Math.sin(a),px=Math.cos(b)*(R+3),py=Math.sin(b)*(R+3),sv=ROT*R; // Bahngeschwindigkeit der Oberfläche
+  return{x:px+ux*4,y:py+uy*4,vx:ux*v-Math.sin(b)*sv,vy:uy*v+Math.cos(b)*sv,v,m:A.m,cost:K*A.m*v*v,ang:a,base:b,rel,clamped:Math.abs(wrap(aim.a-b))>MAXT,am:A};
+}
+function setAim(d){
+  const dx=d.x0-d.x1,dy=d.y0-d.y1,len=Math.hypot(dx,dy);if(len<8)return;d.moved=true;
+  const band=v=>v<vOrb?0:v<vEsc?1:2,old=band(aim.v);
+  aim.a=Math.atan2(dy,dx);aim.v=Math.round(Math.max(20,Math.min(150,len*0.75)));
+  if(band(aim.v)!==old)SFX.tick(); // fühlbarer Rastpunkt an Orbit- und Fluchtgeschwindigkeit
+}
+cv.addEventListener('pointerdown',e=>{if(!st.run)return;cv.setPointerCapture(e.pointerId);st.drag={x0:e.clientX,y0:e.clientY,x1:e.clientX,y1:e.clientY,id:e.pointerId,moved:false}});
+cv.addEventListener('pointermove',e=>{const d=st.drag;if(d&&e.pointerId===d.id){d.x1=e.clientX;d.y1=e.clientY;setAim(d)}});
+const hold=()=>{if(st.run)st.aimHold=2};
+const endDrag=e=>{const d=st.drag;if(!d||e.pointerId!==d.id)return;st.drag=null;
+  if(!d.moved){ // Tippen: Kanone wählen oder Ziel erfassen
+    const wx=(d.x0-W/2)/S,wy=(d.y0-CY)/S;
+    for(let i=0;i<NC;i++){const b=baseAng(i),cx2=Math.cos(b)*R,cy2=Math.sin(b)*R;if(Math.hypot(wx-cx2,wy-cy2)<Math.max(14,30/S)){selCannon(i);return}}let bestR=null,bd=1e9;
+    for(const r of st.rocks){const dd=Math.hypot(r.x-wx,r.y-wy)-r.r;if(dd<Math.max(14,22/S)&&dd<bd){bd=dd;bestR=r}}
+    st.lock=bestR;if(bestR){SFX.lock();roughAim(bestR);hold()}return}
+  st.calc=0; // Bahnrechner startet neu
+  snapAim();hold();
+  try{localStorage.setItem('orbitwacht-aim',JSON.stringify(aim))}catch(x){}};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+
+// Kanonenwahl: jede Kanone behält eigenes Ziel, eigene Munition und eigenen Ladezustand
+function selCannon(i,quiet){if(i===st.sel)return;const c=st.cans[st.sel];c.aim={a:aim.a,v:aim.v,set:true};c.ammo=st.ammo;c.loadT=st.loadT;c.recoil=st.recoil;
+  st.sel=i;const n=st.cans[i];if(!n.aim.set){n.aim={a:baseAng(i),v:aim.v,set:true}}aim.a=n.aim.a;aim.v=n.aim.v;st.ammo=n.ammo;st.loadT=n.loadT;st.recoil=n.recoil;
+  for(const b of $('ammo').children)b.setAttribute('aria-pressed',b.dataset.id===st.ammo);$('fz').hidden=!amBy(st.ammo).fuse;st.calc=0;if(!quiet)SFX.lock();hold()}
+// Feinjustierung: 0,5° bzw. 1 Tempo pro Tipp, gedrückt halten wiederholt
+function nudge(da,dv){if(!st.run)return;hold();aim.a+=da*Math.PI/180;aim.v=Math.max(20,Math.min(150,aim.v+dv));st.calc=Math.min(st.calc,.6);SFX.tick();
+  try{localStorage.setItem('orbitwacht-aim',JSON.stringify(aim))}catch(x){}}
+for(const [id,da,dv] of [['na',-.5,0],['np',.5,0],['vm',0,-1],['vp',0,1]]){const b=$(id);let to,iv;const stop=()=>{clearTimeout(to);clearInterval(iv)};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();nudge(da,dv);to=setTimeout(()=>iv=setInterval(()=>nudge(da,dv),70),350)});
+  for(const x of['pointerup','pointerleave','pointercancel'])b.addEventListener(x,stop)}
+// Grobausrichtung beim Erfassen: Kanone wählen, die dem Brocken am nächsten steht, und das Rohr dorthin drehen,
+// wo der Brocken nach der geschätzten Flugzeit sein wird. Die Feinarbeit (Tempo, Timing) bleibt beim Spieler.
+function roughAim(r){
+  let bi=0,bd=9;for(let i=0;i<NC;i++){const d=Math.abs(wrap(Math.atan2(r.y,r.x)-baseAng(i)));if(d<bd){bd=d;bi=i}}
+  selCannon(bi,true);
+  // Neigung in 8°-Schritten durchprobieren und die mit der kleinsten Annäherung nehmen (Tempo bleibt wie eingestellt)
+  const b=baseAng();let best=null;
+  for(let deg=-80;deg<=80;deg+=8){aim.a=b+deg*Math.PI/180;const n=predict(curShot(),st.up.pred,true).near;if(n&&(!best||n.d<best.d))best={d:n.d,a:aim.a}}
+  if(best)aim.a=best.a;else{const p=rockAt(r,2)||[r.x,r.y];aim.a=Math.atan2(p[1]-Math.sin(b)*R,p[0]-Math.cos(b)*R)}
+  st.calc=0;snapAim();
+}
+// Magnetisches Einrasten: nach dem Loslassen sucht der Rechner ±1,5° um das Ziel nach einer Trefferlösung
+function snapAim(){
+  const base=aim.a,want=st.lock;let found=null;
+  const ok=h=>h&&(!want||h.src===want);
+  if(ok(predict(curShot(),st.up.pred,true).hit))return false;
+  const v0=aim.v;let fv=v0;
+  for(let k=1;k<=6&&found==null;k++)for(const sg of[-1,1]){aim.a=base+sg*k*.5*Math.PI/180;if(ok(predict(curShot(),st.up.pred,true).hit)){found=aim.a;break}}
+  for(const dv of[3,-3]){if(found!=null)break;aim.v=Math.max(20,Math.min(150,v0+dv));
+    for(let k=0;k<=3&&found==null;k++)for(const sg of(k?[-1,1]:[1])){aim.a=base+sg*k*Math.PI/180;if(ok(predict(curShot(),st.up.pred,true).hit)){found=aim.a;fv=aim.v;break}}}
+  aim.a=found??base;aim.v=found!=null?fv:v0;
+  if(found!=null){SFX.snap();buzz([12,40,12]);flash('Eingerastet: Trefferlösung');return true}
+  return false;
+}
+// Munitionswahl
+$('ammo').innerHTML=AM.map(a=>`<button data-id="${a.id}" aria-pressed="false">${a.n}<small>m ${a.m} · max ${a.vmax}</small></button>`).join('');
+function selAmmo(id){if(st.ammo!==id){st.ammo=id;st.loadT=amBy(id).load*st.up.loadF;st.calc=0}
+  for(const b of $('ammo').children)b.setAttribute('aria-pressed',b.dataset.id===id);$('fz').hidden=!amBy(id).fuse}
+$('ammo').onclick=e=>{const b=e.target.closest('button');if(b&&st.run)selAmmo(b.dataset.id)};
+const fuseTxt=()=>$('fv').textContent=st.fuse.toFixed(1).replace('.',',')+' s';
+$('fm').onclick=()=>{st.fuse=Math.max(.5,st.fuse-.5);fuseTxt();st.calc=Math.min(st.calc,.5)};
+$('fp').onclick=()=>{st.fuse=Math.min(10,st.fuse+.5);fuseTxt();st.calc=Math.min(st.calc,.5)};
+
+$('fire').onclick=()=>{
+  if(!st.run)return;const s=curShot();
+  if(st.loadT>0){flash('Lädt noch');return}
+  if(s.cost>st.en){flash('Zu wenig Energie');return}
+  st.en-=s.cost;st.shotId=(st.shotId||0)+1;st.shots.push({pint:dotDt(s.v),x:s.x,y:s.y,vx:s.vx,vy:s.vy,m:s.m,type:s.am.id,life:24,fuse:s.am.fuse?st.fuse:0,trail:[],id:st.shotId,puffT:0,pi:0});
+  st.loadT=s.am.load*st.up.loadF;st.aimHold=0;
+  st.recoil=1;st.kick=[-Math.cos(s.ang)*4*s.m**.5,-Math.sin(s.ang)*4*s.m**.5];
+  for(let i=0;i<10;i++){const a=s.ang+(Math.random()-.5)*.9,v=20+Math.random()*50;st.parts.push({x:s.x,y:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.25+Math.random()*.2,col:i%2?'#fff3c4':s.am.col})}
+  SFX.fire(s.m);buzz(20);
+};
+$('fire').addEventListener('pointerdown',()=>{if($('fire').disabled){SFX.tick()}});
+
+let msg='',msgT=0;function flash(t){msg=t;msgT=1.8}
+
+// ================= Treffer =================
+function boom(x,y,n,col,sp=40){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=Math.random()*sp;st.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.6+Math.random()*.6,col})}}
+// Impuls (ix,iy) auf Brocken übertragen; J = Impulsbetrag, type = Geschossart für den Schadensfaktor
+function applyHit(rk,ix,iy,J,type,hx,hy){
+  if(!st.rocks.includes(rk))return;st.rpT=0;
+  rk.vx+=ix/rk.m;rk.vy+=iy/rk.m;
+  const M=MAT[rk.mat],dm=J*M.mult[type];rk.dmg+=dm;rk.hit=.3;
+  if(rk.dmg>=M.tough*rk.m){breakRock(rk,ix,iy);return}
+  st.score+=Math.round(dm/8);SFX.deflect();st.freeze=Math.max(st.freeze,.04);
+  st.rings.push({x:hx,y:hy,r:4,l:.3,col:'#5fe1ff'});
+  const pct=Math.round(100-rk.dmg/(M.tough*rk.m)*100);
+  flash(M.n+': Struktur '+pct+' %  Δv '+(Math.hypot(ix,iy)/rk.m).toFixed(1));
+}
+function breakRock(rk,ix,iy){
+  const i=st.rocks.indexOf(rk);if(i<0)return;st.rocks.splice(i,1);
+  if(st.lock===rk)st.lock=null;
+  st.score+=Math.round(rk.m*8);
+  // Trümmerwolke: ein Teil der Masse wird zu Geröll, das mit Schwerpunktgeschwindigkeit plus Streuung weiterfliegt.
+  // Ob daraus ein Ring wird, entscheidet allein die Physik (gebundene Bahn, die den Planeten verfehlt).
+  const nd=Math.min(14,Math.max(3,Math.round(rk.m/4))),dm=Math.min(rk.m*.35,nd*2.2),pm=dm/nd;
+  const room=Math.max(0,90-st.rocks.filter(o=>o.mat==='rubble').length);
+  for(let k=0;k<Math.min(nd,room);k++){const a=Math.random()*6.283,v=6+Math.random()*DEBRIS_V;
+    st.rocks.push(mkRock(rk.x+Math.cos(a)*rk.r*.6,rk.y+Math.sin(a)*rk.r*.6,rk.vx+Math.cos(a)*v,rk.vy+Math.sin(a)*v,Math.max(1.2,pm),'rubble'))}
+  const n=rk.mat==='ice'?3:2,h=(rk.m-dm)/n;
+  if(h>=6){ // Bruchstücke fliegen quer zum Stoß auseinander, Impuls bleibt erhalten
+    const il=Math.hypot(ix,iy)||1,px=-iy/il,py=ix/il;
+    const a0=Math.atan2(py,px);
+    for(let k=0;k<n;k++){const a=a0+k*6.283/n,sx=Math.cos(a),sy=Math.sin(a),kick=10; // symmetrisch: Gesamtimpuls bleibt erhalten
+      st.rocks.push(mkRock(rk.x+sx*rk.r*.5,rk.y+sy*rk.r*.5,rk.vx+sx*kick,rk.vy+sy*kick,h,rk.mat))}
+    flash(MAT[rk.mat].n+' zerbrochen');
+  }else{boom(rk.x,rk.y,18,MAT[rk.mat].c[0],50);flash(MAT[rk.mat].n+' zerstört')}
+  SFX.crack();st.freeze=.07;st.shake=Math.max(st.shake,.2);
+  st.rings.push({x:rk.x,y:rk.y,r:rk.r,l:.4,col:'#ffd27a'});
+}
+function contact(sh,rk){ // vollständig inelastischer Stoß: Geschoss wird absorbiert
+  const rvx=sh.vx-rk.vx,rvy=sh.vy-rk.vy,M=rk.m+sh.m,J=sh.m*Math.hypot(rvx,rvy);
+  const f=sh.m*rk.m/M; // übertragener Impuls im Schwerpunktsystem
+  boom(sh.x,sh.y,8,'#ffd27a',30);
+  if(sh.type==='sk'){explode(sh.x,sh.y,sh.vx,sh.vy);applyHit(rk,rvx*f*.6,rvy*f*.6,J,'sk',sh.x,sh.y);return}
+  applyHit(rk,rvx*f,rvy*f,J,sh.type==='frag'?'fr':sh.type,sh.x,sh.y);
+}
+function explode(x,y){ // Sprengkopf: Druckwelle trifft alles im Radius, Impuls radial nach außen
+  const rad=24*st.up.blast;SFX.blast();st.shake=Math.max(st.shake,.25);
+  st.rings.push({x,y,r:rad*.3,l:.45,col:'#ff5a4e'});boom(x,y,24,'#ff9d5c',70);
+  for(const rk of st.rocks.slice()){const dx=rk.x-x,dy=rk.y-y,d=Math.hypot(dx,dy);if(d>rad+rk.r||d<1e-6)continue;
+    const fall=1-Math.max(0,d-rk.r)/rad,J=90*fall;applyHit(rk,dx/d*J*.5,dy/d*J*.5,J,'sk',rk.x,rk.y)}
+}
+function burst(sh){ // Zeitzünder: 16 Splitter, Impuls des Geschosses bleibt erhalten
+  SFX.fuse();st.rings.push({x:sh.x,y:sh.y,r:4,l:.35,col:'#7dffb0'});
+  for(let i=0;i<16;i++){const a=i/16*6.283,v=45;st.shots.push({x:sh.x,y:sh.y,vx:sh.vx+Math.cos(a)*v,vy:sh.vy+Math.sin(a)*v,m:.25,type:'frag',life:3.5,fuse:0,trail:[]})}
+}
+
+// ================= Update =================
+function update(dt){
+  const rdt=dt;
+  // Dynamischer Zoom: leicht raus, wenn wichtige Ziele knapp außerhalb sind
+  {let need=1;const hw=W/2,top=CY-40,bot=H-PH-CY;
+    for(const r of st.rocks){if(!(r.m>=10||r.ret||r===st.lock||(r.eta!=null&&r.eta<6)))continue;
+      const zx=(Math.abs(r.x)+r.r)*baseS/(hw-24),zy=(r.y<0?(-r.y+r.r)*baseS/(top-24):(r.y+r.r)*baseS/(bot-24)),z=Math.max(zx,zy);
+      if(z>1&&z<1.5)need=Math.max(need,z)}
+    Z+=(need-Z)*Math.min(1,rdt*1.5);S=baseS/Z;}
+  for(const q of st.pops)q.t-=rdt;st.pops=st.pops.filter(q=>q.t>0);
+  st.recoil=Math.max(0,st.recoil-rdt*6);st.hurt=Math.max(0,st.hurt-rdt*2.5);st.kick=st.kick.map(k=>k*Math.pow(.001,rdt));
+  for(const g of st.rings){g.l-=rdt;g.r+=rdt*60}st.rings=st.rings.filter(g=>g.l>0);
+  if(st.calc<1)st.calc=Math.min(1,st.calc+rdt/(st.up.calc*cfg.speed));
+  if(st.freeze>0){st.freeze-=rdt;return} // Hit-Stop
+  // Zielmodus: Während du ziehst, feinjustierst oder ein Ziel erfasst, läuft die Zeit mit 20 %.
+  // Er hält 2 s nach der letzten Eingabe an und endet sofort mit dem Schuss.
+  if(st.aimHold>0)st.aimHold-=rdt/cfg.speed;
+  if(st.drag||st.aimHold>0)dt*=0.2;
+  st.t+=dt;
+  st.en=Math.min(st.up.cap,st.en+st.up.regen*dt);
+  if(st.loadT>0){st.loadT-=dt;if(st.loadT<=0)SFX.load()}
+  st.cans.forEach((c,i)=>{if(i!==st.sel&&c.loadT>0)c.loadT-=dt;c.recoil=Math.max(0,c.recoil-dt*6)});
+  if(msgT>0)msgT-=dt;
+  st.spawnT+=dt;
+  for(let i=st.queue.length-1;i>=0;i--)if(st.queue[i].delay<=st.spawnT){spawnRock(st.queue[i]);st.queue.splice(i,1)}
+  // Feste Zeitschritte: Physiktempo unabhängig von der Bildrate
+  st.acc=Math.min(st.acc+dt,DT*16);
+  for(;st.acc>=DT;st.acc-=DT){
+    st.moonA+=moonW*DT;const [mx,my]=moonPos(st.moonA);
+    const heavy=heavyOf(st.rocks);
+    for(const s of st.shots){const[ex,ey]=rockAcc(s.x,s.y,heavy,null);step(s,st.moonA,ex,ey);s.life-=DT;
+      if(s.fuse>0){s.fuse-=DT;if(s.fuse<=0){burst(s);s.life=-1;continue}}
+      const d=Math.hypot(s.x,s.y);if(d<R-1)s.life=-1;
+      if(Math.hypot(s.x-mx,s.y-my)<MOON.R)s.life=-1,boom(s.x,s.y,5,'#aab',20);
+      if(d>SPAWN*2)s.life=-1;
+    }
+    {const acc=st.rocks.map(r=>rockAcc(r.x,r.y,heavy,r));
+      st.rocks.forEach((r,j)=>{step(r,st.moonA,acc[j][0],acc[j][1]);r.rot+=r.spin*DT;if(r.hit>0)r.hit-=DT})}
+    for(const s of st.shots){if(s.life<=0)continue;
+      for(const r of st.rocks){if(Math.hypot(s.x-r.x,s.y-r.y)<r.r+(s.type==='frag'?1:2)){s.life=-1;contact(s,r);break}}}
+    for(let i=st.rocks.length-1;i>=0;i--){const r=st.rocks[i];if(!r)continue;const d=Math.hypot(r.x,r.y);
+      if(d<R+r.r*.6){
+        const v2=r.vx*r.vx+r.vy*r.vy;const dmg=.5*r.m*v2/6000*(1-st.up.shield);
+        st.hull-=dmg;boom(r.x,r.y,dmg>3?26:8,'#ff7b4e',dmg>3?60:25);if(dmg>3)flash('Einschlag −'+Math.round(dmg));st.rocks.splice(i,1);if(st.lock===r)st.lock=null;
+        if(dmg>3){st.shake=.5;st.hurt=1;SFX.impact()}else{SFX.deflect();st.hurt=Math.max(st.hurt,.3)}continue}
+      if(Math.hypot(r.x-mx,r.y-my)<MOON.R+r.r*.6){boom(r.x,r.y,16,'#ccc',40);st.rocks.splice(i,1);if(st.lock===r)st.lock=null;st.score+=5;continue}
+      const out=(r.x*r.vx+r.y*r.vy)>0;
+      // Trümmer außerhalb des Bildes: still entfernen, sie würden die Welle nur aufhalten
+      // Trümmer außerhalb der Ringzonen (Planet bzw. Mond): still entfernen, sie würden die Welle nur aufhalten
+      if(r.mat==='rubble'&&d>RINGZ.max*1.3&&Math.hypot(r.x-mx,r.y-my)>RINGZ.moonMax*1.5){st.rocks.splice(i,1);if(st.lock===r)st.lock=null;st.score+=2;continue}
+      if(out&&(!onScreen(r.x,r.y,r.r*S)||d>VIEW*1.25)){
+        const e=.5*(r.vx*r.vx+r.vy*r.vy)-GM/d; // spezifische Bahnenergie
+        // Abgewehrt: Fluchtbahn, weiter draußen als der Startkreis, oder Rückkehr erst in mehr als 12 s
+        // Apoapsis ra = a(1+e): fliegt er weiter hinaus als der Startkreis, käme er zu spät zurück
+        const hh=r.x*r.vy-r.y*r.vx,ecc=Math.hypot((r.vy*hh)/GM-r.x/d,(-r.vx*hh)/GM-r.y/d),ra=e<0?(-GM/(2*e))*(1+ecc):Infinity;
+        if(e>0||ra>SPAWN*1.05||(r.eta!=null&&r.eta>12)){
+          st.rocks.splice(i,1);if(st.lock===r)st.lock=null;const pts=Math.round(r.m*6);st.score+=pts;
+          const [bx,by]=edgePos(r.x,r.y);st.pops.push({x:bx,y:by,t:1.4,txt:'Abgewehrt +'+pts});SFX.away();continue}
+        // gebunden: Periapsis rp = h²/(GM(1+e)) entscheidet, ob er den Planeten je trifft
+        const h=r.x*r.vy-r.y*r.vx,ex=(r.vy*h)/GM-r.x/d,ey=(-r.vx*h)/GM-r.y/d,rp=h*h/GM/(1+Math.hypot(ex,ey));
+        if(rp>R*2.2){st.rocks.splice(i,1);if(st.lock===r)st.lock=null;const pts=Math.round(r.m*4);st.score+=pts;
+          const [bx,by]=edgePos(r.x,r.y);st.pops.push({x:bx,y:by,t:1.4,txt:'Sichere Umlaufbahn +'+pts});SFX.away();continue}
+        r.ret=true;
+      }
+    }
+  }
+  st.puffs=st.puffs||[];
+  for(const s of st.shots){
+    if(s.type==='frag'){s.trail.push(s.x,s.y);if(s.trail.length>16)s.trail.splice(0,2);continue}
+    s.puffT-=dt;if(s.puffT<=0){s.puffT=s.pint;st.puffs.push({x:s.x,y:s.y,big:(s.pi++%3)===0,col:amBy(s.type).col,id:s.id,age:0})}}
+  for(const q of st.puffs)q.age+=dt;
+  {const keep=(st.shotId||0)-1;st.puffs=st.puffs.filter(q=>q.id>=keep&&q.age<14);}
+  st.shots=st.shots.filter(s=>s.life>0);
+  for(const p of st.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}
+  st.parts=st.parts.filter(p=>p.l>0);
+  if(st.shake>0)st.shake-=dt;
+  st.rpT-=dt;if(st.rpT<=0||st.rocks.some(r=>!r.path)||st.shots.some(s=>s.type!=='frag'&&!s.path)){predictRocks();predictShots()}
+  // Ankunftszeit für Brocken außerhalb des Bildes
+  for(const r of st.rocks){r.etaT=(r.etaT||0)-dt;if(r.etaT>0)continue;r.etaT=.4+Math.random()*.2;
+    if(onScreen(r.x,r.y)){r.eta=0;continue}
+    const b={x:r.x,y:r.y,vx:r.vx,vy:r.vy},h=.08;let t=0;r.eta=null;
+    while(t<45){const d2=b.x*b.x+b.y*b.y,f=GM/(d2*Math.sqrt(d2));b.vx-=b.x*f*h;b.vy-=b.y*f*h;b.x+=b.vx*h;b.y+=b.vy*h;t+=h;
+      if(onScreen(b.x,b.y)){r.eta=t;break}}
+  }
+  if(st.hull<=0){gameOver();return}
+  if(!st.queue.length&&!st.rocks.some(r=>r.mat!=='rubble'))waveDone(); // Trümmerringe bleiben in die nächste Welle bestehen
+}
+
+// ================= Progression =================
+const UPS=[
+  {n:'Größerer Kondensator',d:'+35 maximale Energie, +2 Ladung/s',f:u=>{u.cap+=35;u.regen+=2}},
+  {n:'Schnellladung',d:'Geschosse laden 25 % schneller',f:u=>{u.loadF*=.75}},
+  {n:'Bahnrechner',d:'Vorschau 1,5 s länger, rechnet 30 % schneller',f:u=>{u.pred+=1.5;u.calc*=.7}},
+  {n:'Stärkere Sprengladung',d:'Sprengkopf-Radius +30 %',f:u=>{u.blast*=1.3}},
+  {n:'Atmosphärenschild',d:'Einschläge richten 15 % weniger Schaden an',f:u=>{u.shield=Math.min(.6,u.shield+.15)}},
+  {n:'Reparatur',d:'Hülle +35',f:()=>{st.hull=Math.min(100,st.hull+35)}},
+];
+function waveDone(){
+  SFX.wave();buzz([20,40,20]);
+  st.run=false;st.drag=null;
+  const pick=UPS.slice().sort(()=>Math.random()-.5).slice(0,3);
+  $('upt').textContent='Welle '+st.wave+' geschafft';
+  $('upl').innerHTML=pick.map(u=>`<button data-i="${UPS.indexOf(u)}"><b>${u.n}</b>${u.d}</button>`).join('');
+  show('up');
+}
+$('upl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  UPS[+b.dataset.i].f(st.up);st.en=st.up.cap;show(null);startWave();st.run=true;});
+function gameOver(){
+  st.run=false;st.hull=0;
+  if(st.score>best){best=st.score;try{localStorage.setItem('orbitwacht-best',best)}catch(e){}}
+  $('ovt').textContent='Welle '+st.wave+' · '+st.score+' Punkte · Rekord '+best;
+  show('over');
+}
+
+// ================= Menüs =================
+const OVS=['menu','how','opt','inst','pause','up','over'];
+function show(id){for(const o of OVS)$(o).hidden=o!==id;const m=['menu','how','opt','inst'].includes(id);$('pan').style.visibility=$('hud').style.visibility=m?'hidden':'visible';if(!m)resize()}
+let from='menu';
+function toMenu(){st=fresh();Z=1;S=baseS;$('best').textContent=best?'Rekord: '+best+' Punkte':'';show('menu')}
+function begin(){audio();st=fresh();selAmmo('kg');fuseTxt();startWave();st.run=true;st.calc=1;show(null);}
+$('go').onclick=begin;$('again').onclick=begin;$('b-rst').onclick=begin;
+$('b-how').onclick=()=>{from='menu';show('how')};
+$('b-opt').onclick=()=>{from='menu';show('opt')};
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show(from));
+document.querySelectorAll('.tomenu').forEach(b=>b.onclick=toMenu);
+$('pz').onclick=()=>{if(!st.run)return;st.run=false;st.paused=true;st.drag=null;show('pause')};
+$('b-res').onclick=()=>{st.paused=false;st.run=true;show(null)};
+addEventListener('visibilitychange',()=>{if(document.hidden&&st.run)$('pz').onclick()});
+function syncOpts(){
+  for(const k of['snd','vib']){const b=$('o-'+k);b.setAttribute('aria-pressed',cfg[k]);b.textContent=cfg[k]?'An':'Aus'}
+  for(const b of $('o-spd').children)b.setAttribute('aria-pressed',+b.dataset.v===cfg.speed);
+}
+for(const k of['snd','vib'])$('o-'+k).onclick=()=>{cfg[k]=!cfg[k];saveCfg();syncOpts();if(k==='vib')buzz(20)};
+$('o-spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.speed=+b.dataset.v;saveCfg();syncOpts()};
+// Wirkungstabelle in der Anleitung
+$('mtab').innerHTML='<b></b>'+AM.map(a=>`<b>${a.n}</b>`).join('')+['stone','ice','metal','rubble'].map(k=>`<b style="text-align:left">${MAT[k].n}</b>`+AM.map(a=>{const v=MAT[k].mult[a.id];return`<span class="${v>=1.5?'g':v<=.6?'r':''}">${v>=1.5?'stark':v<=.6?'schwach':'normal'}</span>`}).join('')).join('');
+
+// ================= Installieren (PWA) =================
+let installEvt=null;
+const standalone=window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+addEventListener('appinstalled',()=>{installEvt=null;$('b-inst').hidden=true});
+if(standalone)$('b-inst').hidden=true;
+$('b-inst').onclick=async()=>{
+  if(installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const pages='bronkokulitschka.github.io/orbitwacht';
+  $('insttxt').innerHTML=ios
+    ?'Öffne <b>'+pages+'</b> in Safari, tippe auf <b>Teilen</b> und dann auf <b>Zum Home-Bildschirm</b>.'
+    :'Öffne <b>'+pages+'</b> in Chrome oder Edge. Tippe im Browsermenü auf <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>. Wenn die Seite schon dort offen ist, erscheint hier gleich ein Installationsdialog.';
+  from='menu';show('inst');
+};
+/* v1-Archiv: kein Service Worker */
+
+// ================= Zeichnen =================
+let PC=null; // Zwischenspeicher der Schussvorschau
+const dotDt=v=>Math.min(.5,Math.max(.08,14/(v*S))); // Zeit zwischen zwei Spurpunkten
+function predict(s,dur,quick){ // quick: ohne Abfangpunkt und Punktspur (für die Einrast-Suche)
+  const b={x:s.x,y:s.y,vx:s.vx,vy:s.vy};let ma=st.moonA;const pts=[],trk=[];let hit=null,near=null,burstAt=null;
+  const every=Math.max(1,Math.round(dotDt(s.v)/DT)),lock=st.lock,steps=Math.round(dur/DT),fut=st.rocks.map(r=>({m:r.m,r:r.r,x:r.x,y:r.y,dead:false,src:r})),futH=heavyOf(fut);
+  for(let i=0;i<steps;i++){ma+=moonW*DT;const tau=(i+1)*DT;
+    if(i%4===0)for(const f of fut){const p=rockAt(f.src,tau);if(p){f.x=p[0];f.y=p[1]}else f.dead=true}
+    const[ex,ey]=rockAcc(b.x,b.y,futH,null);step(b,ma,ex,ey);
+    if(i%every===0)pts.push(b.x,b.y,0); // gleiche Zeit zwischen den Punkten: großer Abstand = schnell
+    if(i%6===0)trk.push(b.x,b.y,tau);
+    if(s.am.fuse&&tau>=st.fuse){burstAt={x:b.x,y:b.y};break}
+    if(Math.hypot(b.x,b.y)<R)break;const [mx,my]=moonPos(ma);if(Math.hypot(b.x-mx,b.y-my)<MOON.R)break;
+    if(i%2===0){
+      if(lock){const f=fut.find(f=>f.src===lock);if(f&&!f.dead){const dd=Math.hypot(b.x-f.x,b.y-f.y)-f.r;if(!near||dd<near.d)near={d:dd,t:tau}}}
+      const f=fut.find(f=>!f.dead&&Math.hypot(b.x-f.x,b.y-f.y)<f.r+2);if(f){hit={x:b.x,y:b.y,r:f.r,t:tau,src:f.src};break}}}
+  return{pts,hit,near,burstAt,icpt:quick?null:intercept(trk)};
+}
+// Abfangpunkt: Stelle, an der sich Schussbahn und Brockenbahn räumlich am nächsten kommen.
+// dt = Ankunft Brocken − Ankunft Schuss (> 0: Schuss zu früh, < 0: Schuss zu spät)
+function intercept(trk){
+  const cands=st.lock?[st.lock]:st.rocks.filter(r=>r.mat!=='rubble');let best=null;
+  for(const r of cands){if(!r.path)continue;const P=r.path,off=st.t-r.pt0;
+    for(let k=0;2*k+1<P.length;k+=3){const tr=(k+1)*PH_R-off;if(tr<0)continue;const rx=P[2*k],ry=P[2*k+1];
+      for(let i=0;i<trk.length;i+=3){const d=Math.hypot(trk[i]-rx,trk[i+1]-ry);if(d<r.r+18&&(!best||d<best.d))best={x:rx,y:ry,d,dt:tr-trk[i+2],ts:trk[i+2],src:r}}}}
+  return best;
+}
+function rockShape(g,r){g.beginPath();r.pts.forEach((p,i)=>{const a=i/r.pts.length*6.283;g[i?'lineTo':'moveTo'](Math.cos(a)*r.r*p,Math.sin(a)*r.r*p)});g.closePath()}
+function draw(){
+  const g=cx;g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#05070f';g.fillRect(0,0,W,H);
+  for(const s of stars){g.globalAlpha=.35+.5*Math.abs(Math.sin(st.t*.5+s[3]*9));g.fillStyle='#cfd8ff';g.fillRect((s[0]*.5+.5)*W,(s[1]*.5+.5)*H,s[2],s[2])}
+  g.globalAlpha=1;
+  let sx=0,sy=0;if(st.shake>0){sx=(Math.random()-.5)*10*st.shake;sy=(Math.random()-.5)*10*st.shake}
+  g.translate(W/2+sx+st.kick[0],CY+sy+st.kick[1]);g.scale(S,S);
+  const cur=curShot(),ca=cur.ang;
+  // Hilfslinien der Brocken: erfasstes Ziel voll (15 s), andere kurz (4 s); rot = Einschlag
+  for(const r of st.rocks){if(!r.path)continue;
+    if(r.mat==='rubble'&&r!==st.lock){ // Trümmer: keine Linien (zu unruhig), nur ein kleines X am Einschlagsort
+      if(r.imp>=0){const n=r.path.length-2,x=r.path[n],y=r.path[n+1],q=3.5/S;g.strokeStyle='#ff5a4e';g.globalAlpha=.7;g.lineWidth=1.5/S;g.beginPath();g.moveTo(x-q,y-q);g.lineTo(x+q,y+q);g.moveTo(x+q,y-q);g.lineTo(x-q,y+q);g.stroke();g.globalAlpha=1}
+      continue}
+    const k0=Math.max(0,Math.round((st.t-r.pt0)/PH_R)),P=r.path,danger=r.imp>=0,lk=r===st.lock;
+    const kEnd=lk?P.length/2:Math.min(P.length/2,k0+Math.round(4/PH_R));
+    g.strokeStyle=danger?'#ff5a4e':lk?'#ffb13b':'#c9b8a0';g.globalAlpha=lk?.75:danger?.45:.25;g.lineWidth=(lk?1.6:1.1)/S;g.setLineDash([3/S,4/S]);g.beginPath();
+    for(let k=k0;k<kEnd;k+=2)g[k===k0?'moveTo':'lineTo'](P[2*k],P[2*k+1]);g.stroke();g.setLineDash([]);
+    g.fillStyle=g.strokeStyle;g.globalAlpha=lk?.95:danger?.7:.45;
+    for(let sec=1;sec<=15;sec++){const k=Math.round((st.t-r.pt0+sec)/PH_R)-1;if(k>=kEnd)break;g.beginPath();g.arc(P[2*k],P[2*k+1],(lk?2.6:2)/S,0,7);g.fill()}
+    if(danger){const n=P.length-2,x=P[n],y=P[n+1],q=6/S;g.globalAlpha=.9;g.lineWidth=2/S;g.beginPath();g.moveTo(x-q,y-q);g.lineTo(x+q,y+q);g.moveTo(x+q,y-q);g.lineTo(x-q,y+q);g.stroke()}
+    g.globalAlpha=1}
+  // Schussvorschau: Bahnrechner baut die Bahn nach dem Loslassen auf; beim Ziehen nur 1 s Schnellrechnung
+  const full=st.drag?1:st.up.pred,dur=Math.max(.3,full*(st.drag?1:st.calc));
+  if(!PC||PC.a!==aim.a||PC.v!==cur.v||PC.am!==cur.am.id||PC.f!==st.fuse||PC.l!==st.lock||Math.abs(st.t-PC.t)>.1||PC.n!==st.rocks.length||Math.abs(PC.dur-dur)>.05)
+    PC=Object.assign(predict(cur,dur),{a:aim.a,v:cur.v,am:cur.am.id,f:st.fuse,l:st.lock,t:st.t,n:st.rocks.length,dur});
+  {const {pts,hit,burstAt}=PC,base=st.drag?.85:.55;g.fillStyle=g.strokeStyle=cur.cost>st.en?'#ff5a4e':'#5fe1ff';
+    g.fillStyle='#ffffff';const n=pts.length/3;
+    for(let i=0,j=0;i<pts.length;i+=3,j++){const f=j/Math.max(1,n-1),rad=(3.4-2.2*f)/S; // Punkte werden zum Ende hin kleiner
+      g.globalAlpha=base*(1-f*.55);g.beginPath();g.arc(pts[i],pts[i+1],rad,0,7);g.fill();
+}
+    g.fillStyle=g.strokeStyle;
+    if(hit){g.globalAlpha=.6+.4*Math.abs(Math.sin(st.t*8));g.lineWidth=2.2/S;g.beginPath();g.arc(hit.x,hit.y,Math.max(hit.r+4,9/S),0,7);g.stroke()}
+    const ic=PC.icpt;
+    if(ic&&!(hit&&hit.src===ic.src)){const late=ic.dt<0,good=Math.abs(ic.dt)<.15,col=good?'#7dffb0':'#ffb13b';
+      g.strokeStyle=col;g.globalAlpha=.9;g.lineWidth=1.8/S;const q=Math.max(ic.src.r+6,12/S);
+      g.beginPath();g.arc(ic.x,ic.y,q,0,7);for(const a of[0,1.571,3.142,4.712]){g.moveTo(ic.x+Math.cos(a)*q,ic.y+Math.sin(a)*q);g.lineTo(ic.x+Math.cos(a)*(q+6/S),ic.y+Math.sin(a)*(q+6/S))}g.stroke();
+      const p=rockAt(ic.src,ic.ts); // wo der Brocken ist, wenn der Schuss ankommt
+      if(p){g.setLineDash([2/S,3/S]);g.beginPath();g.arc(p[0],p[1],ic.src.r,0,7);g.stroke();g.setLineDash([])}
+      st.icTxt=good?'Abfangpunkt: Timing passt':'Schuss '+(Math.abs(ic.dt)/cfg.speed).toFixed(1).replace('.',',')+' s zu '+(late?'spät':'früh');st.icPos=[ic.x,ic.y,q,col]}
+    else st.icTxt=null;
+    if(burstAt){g.strokeStyle='#7dffb0';g.globalAlpha=.8;g.lineWidth=1.5/S;g.setLineDash([2/S,3/S]);g.beginPath();g.arc(burstAt.x,burstAt.y,45*1.2,0,7);g.stroke();g.setLineDash([])}
+    g.globalAlpha=1;}
+  // Ringschimmer: jedes Trümmerstück in der Ringzone zeichnet seine Kreisbahn ganz schwach nach
+  {const [mx2,my2]=moonPos(st.moonA);g.lineWidth=3/S;g.strokeStyle='#c9b8a0';g.globalAlpha=.07;
+    for(const r of st.rocks){if(r.mat!=='rubble')continue;const d=Math.hypot(r.x,r.y),dm=Math.hypot(r.x-mx2,r.y-my2);
+      if(d<RINGZ.max){g.beginPath();g.arc(0,0,d,0,7);g.stroke()}else if(dm<RINGZ.moonMax){g.beginPath();g.arc(mx2,my2,dm,0,7);g.stroke()}}
+    g.globalAlpha=1}
+  // Atmosphäre und Hilfskreis Mondbahn
+  g.lineWidth=1/S;g.strokeStyle='#5fe1ff22';g.setLineDash([4/S,6/S]);
+  g.beginPath();g.arc(0,0,MOON.r,0,7);g.stroke();g.setLineDash([]);
+  const [mx,my]=moonPos(st.moonA);
+  g.fillStyle='#9aa0b8';g.beginPath();g.arc(mx,my,MOON.R,0,7);g.fill();
+  g.fillStyle='#7d8299';g.beginPath();g.arc(mx-4,my-3,3,0,7);g.arc(mx+4,my+4,2,0,7);g.fill();
+  const at=g.createRadialGradient(0,0,R*.9,0,0,R+ATM.H*2.5);at.addColorStop(0,'#5fe1ff55');at.addColorStop(1,'#5fe1ff00');
+  g.fillStyle=at;g.beginPath();g.arc(0,0,R+ATM.H*2.5,0,7);g.fill();
+  const pg=g.createRadialGradient(-R*.35,-R*.35,R*.1,0,0,R);pg.addColorStop(0,'#4fa8ff');pg.addColorStop(.7,'#1d4fb8');pg.addColorStop(1,'#0c2560');
+  g.fillStyle=pg;g.beginPath();g.arc(0,0,R,0,7);g.fill();
+  g.save();g.beginPath();g.arc(0,0,R,0,7);g.clip();g.rotate(st.t*.05);g.fillStyle='#3fbf7a';
+  for(const [a,b,c] of [[-14,-10,13],[12,8,11],[-6,18,7],[20,-18,6],[-22,12,5]]){const k=R/40;g.beginPath();g.ellipse(a*k,b*k,c*k,c*.6*k,.5,0,7);g.fill()}
+  g.restore();
+  // Kanone mit Rückstoß; Rohrfarbe = gewähltes Geschoss
+  const rc=st.recoil*st.recoil*5;
+  for(let i=0;i<NC;i++){if(i===st.sel)continue; // geparkte Kanonen: Rohr in gespeicherter Richtung, Ring = Ladezustand
+    const c=st.cans[i],b=baseAng(i),tx=Math.cos(b)*(R+1),ty=Math.sin(b)*(R+1),rel=c.aim.set?Math.max(-MAXT,Math.min(MAXT,wrap(c.aim.a-b))):0;
+    g.save();g.translate(tx,ty);g.scale(1.5,1.5);g.rotate(b+rel);g.fillStyle='#8a7a5a';g.fillRect(0,-3,12,6);g.fillStyle=amBy(c.ammo).col;g.fillRect(9,-3,3,6);g.restore();
+    g.save();g.translate(tx,ty);g.scale(1.5,1.5);g.rotate(b);g.fillStyle='#8a7a5a';g.beginPath();g.arc(0,0,6,-Math.PI/2,Math.PI/2);g.fill();g.restore();
+    const lp=c.loadT>0?1-c.loadT/(amBy(c.ammo).load*st.up.loadF):1;g.lineWidth=2/S;g.strokeStyle=lp>=1?'#7dffb0':'#ffb13b';g.globalAlpha=.8;
+    g.beginPath();g.arc(tx,ty,Math.max(9,13/S),-Math.PI/2,-Math.PI/2+lp*6.283);g.stroke();g.globalAlpha=1}
+  {const b=cur.base,tx=Math.cos(b)*(R+1),ty=Math.sin(b)*(R+1);
+    g.lineWidth=2.2/S;g.strokeStyle='#ffb13b';g.beginPath();g.arc(tx,ty,Math.max(10,15/S),0,7);g.stroke(); // gewählte Kanone
+    if(st.drag){g.fillStyle='#ffb13b18';g.beginPath();g.moveTo(tx,ty);g.arc(tx,ty,60,b-MAXT,b+MAXT);g.closePath();g.fill()} // Schwenkbereich
+    g.save();g.translate(tx,ty);g.scale(1.5,1.5);g.rotate(ca);g.fillStyle='#ffb13b';g.fillRect(-rc,-3.5,14,7);g.fillStyle=cur.am.col;g.fillRect(11-rc,-3.5,3,7);g.restore();
+    g.save();g.translate(tx,ty);g.scale(1.5,1.5);g.rotate(b);g.fillStyle='#ffb13b';g.beginPath();g.arc(0,0,6.5,-Math.PI/2,Math.PI/2);g.fill();g.fillRect(-3,-7,3,14);g.restore()}
+  // Brocken nach Material
+  for(const r of st.rocks){
+    const M=MAT[r.mat],k=Math.max(1,(r.mat==='rubble'?3.5:5)/(r.r*S));
+    g.save();g.translate(r.x,r.y);g.rotate(r.rot);g.scale(k,k);
+    rockShape(g,r);
+    const gr=g.createLinearGradient(-r.r,-r.r,r.r,r.r);gr.addColorStop(0,r.hit>0?'#fff1cc':M.c[0]);gr.addColorStop(1,M.c[1]);g.fillStyle=gr;g.fill();
+    g.strokeStyle=r.mat==='ice'?'#ffffffaa':'#00000066';g.lineWidth=1.2/S/k;g.stroke();
+    if(r.mat==='metal'){g.strokeStyle='#e6ecf588';g.lineWidth=1.4/S/k;g.beginPath();g.arc(0,0,r.r*.55,-2.4,-1.2);g.stroke()}
+    if(r.mat==='ice'){g.fillStyle='#ffffff66';g.beginPath();g.ellipse(-r.r*.3,-r.r*.35,r.r*.25,r.r*.12,-.6,0,7);g.fill()}
+    const dmg=r.dmg/(M.tough*r.m);
+    if(dmg>.15){g.strokeStyle='#1a0e06cc';g.lineWidth=1.3/S/k;g.beginPath();g.moveTo(-r.r*.6,-r.r*.1);g.lineTo(-r.r*.1,r.r*.05);g.lineTo(r.r*.2,-r.r*.3);
+      if(dmg>.5){g.moveTo(-r.r*.1,r.r*.05);g.lineTo(r.r*.1,r.r*.55);g.moveTo(r.r*.2,-r.r*.3);g.lineTo(r.r*.6,-r.r*.2)}g.stroke()}
+    g.restore();
+    if(r===st.lock){const q=r.r*k+6/S,l=5/S;g.strokeStyle='#ffb13b';g.lineWidth=1.8/S;g.beginPath();
+      for(const [sx2,sy2] of [[-1,-1],[1,-1],[1,1],[-1,1]]){g.moveTo(r.x+sx2*q,r.y+sy2*(q-l));g.lineTo(r.x+sx2*q,r.y+sy2*q);g.lineTo(r.x+sx2*(q-l),r.y+sy2*q)}g.stroke()}
+  }
+  // Flugspur der letzten zwei Schüsse: Punkte im Abstand von 0,1 s zeigen, wo das Geschoss schnell oder langsam war
+  for(const q of st.puffs||[]){g.globalAlpha=Math.min(.85,(14-q.age)/4)*(q.id===st.shotId?1:.45);g.fillStyle=q.col;g.beginPath();g.arc(q.x,q.y,(q.big?3:1.8)/S,0,7);g.fill()}
+  g.globalAlpha=1;
+  // Bahnkurven der abgefeuerten Geschosse: gestrichelt in Geschossfarbe, Punkt jede Sekunde, Ring = Treffer, Kreis = Zerlegung
+  for(const s of st.shots){if(!s.path)continue;const col=amBy(s.type).col,P=s.path,k0=Math.max(0,Math.round((st.t-s.pt0)/PH_R));
+    if(2*k0>=P.length)continue;
+    g.fillStyle=col;g.strokeStyle=col;const kn=P.length/2;
+    const ev=Math.max(1,Math.round(s.pint/PH_R));for(let k=k0+ev;k<kn;k+=ev){const f=(k-k0)/Math.max(1,kn-k0);g.globalAlpha=.75*(1-f*.6);g.beginPath();g.arc(P[2*k],P[2*k+1],(2.8-1.8*f)/S,0,7);g.fill()}
+    if(s.hitAt){g.globalAlpha=.6+.4*Math.abs(Math.sin(st.t*8));g.lineWidth=2/S;g.beginPath();g.arc(s.hitAt.x,s.hitAt.y,Math.max(s.hitAt.r+4,9/S),0,7);g.stroke()}
+    if(s.burstAt){g.globalAlpha=.6;g.lineWidth=1.3/S;g.setLineDash([2/S,3/S]);g.beginPath();g.arc(s.burstAt.x,s.burstAt.y,30,0,7);g.stroke();g.setLineDash([])}
+    g.globalAlpha=1}
+  // Geschosse
+  for(const s of st.shots){const col=s.type==='frag'?'#7dffb0':amBy(s.type).col;
+    if(s.type==='frag'){g.strokeStyle=col+'66';g.lineWidth=1.5/S;g.beginPath();
+      for(let i=0;i<s.trail.length;i+=2)g[i?'lineTo':'moveTo'](s.trail[i],s.trail[i+1]);g.stroke()}
+    const sr=s.type==='frag'?1.5/S:Math.max(2.6+s.m,(3+s.m)/S);
+    if(s.type!=='frag'){g.fillStyle=col+'44';g.beginPath();g.arc(s.x,s.y,sr*2.2,0,7);g.fill()}
+    g.fillStyle=col;g.beginPath();g.arc(s.x,s.y,sr,0,7);g.fill();
+  }
+  for(const p of st.parts){g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.col;g.fillRect(p.x-1.2,p.y-1.2,2.4,2.4)}
+  g.globalAlpha=1;
+  for(const q of st.rings){g.globalAlpha=Math.min(1,q.l*3);g.strokeStyle=q.col;g.lineWidth=2/S;g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.stroke()}
+  g.globalAlpha=1;
+  g.setTransform(DPR,0,0,DPR,0,0);
+  if(st.icTxt&&st.icPos&&st.run){const [x,y,q,col]=st.icPos,px=W/2+x*S+st.kick[0],py=CY+(y-q)*S-12+st.kick[1];
+    g.font='700 13px "Chakra Petch",sans-serif';g.textAlign='center';const w=g.measureText(st.icTxt).width/2+8,lx=Math.max(w,Math.min(W-w,px));
+    g.fillStyle='#05070fcc';g.fillRect(lx-w,py-11,w*2,18);g.fillStyle=col;g.fillText(st.icTxt,lx,py+3)}
+  if(st.drag){const d=st.drag;g.strokeStyle='#ffffff55';g.lineWidth=2;g.beginPath();g.moveTo(d.x0,d.y0);g.lineTo(d.x1,d.y1);g.stroke();
+    g.fillStyle='#fff';g.beginPath();g.arc(d.x0,d.y0,5,0,7);g.fill()}
+  // Kanonennummern
+  g.font='700 12px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';
+  for(let i=0;i<NC;i++){const b=baseAng(i),px=W/2+Math.cos(b)*(R*S+26)+st.kick[0],py=CY+Math.sin(b)*(R*S+26)+st.kick[1];
+    g.fillStyle=i===st.sel?'#ffb13b':'#e8ecff88';g.fillText(String(i+1),px,py)}
+  g.textBaseline='alphabetic';
+  // Randmarker
+  g.font='600 12px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';
+  for(const r of st.rocks){if(onScreen(r.x,r.y))continue;
+    const a=Math.atan2(r.y,r.x),[bx,by]=edgePos(r.x,r.y),d=Math.hypot(r.x,r.y),near=Math.max(.45,1-(d-VIEW)/(SPAWN*1.5));
+    const col=r===st.lock?'#ffb13b':r.imp>=0?'#ff5a4e':r.ret?'#c98bff':MAT[r.mat].c[0];
+    g.globalAlpha=near;g.save();g.translate(bx,by);g.rotate(a);g.fillStyle=col;g.beginPath();g.moveTo(9,0);g.lineTo(-6,-5-Math.sqrt(r.m));g.lineTo(-6,5+Math.sqrt(r.m));g.fill();g.restore();
+    const eta=r.eta!=null?Math.max(1,Math.round(r.eta/cfg.speed))+' s':'–';
+    const lbl=(r.ret?'↩ ':'')+eta,dist=(Math.round((d-R)*KM/100)*100).toLocaleString('de-DE')+' km';
+    const lx=Math.max(44,Math.min(W-44,bx-Math.cos(a)*30)),ly=Math.max(62,Math.min(H-PH-20,by-Math.sin(a)*24));
+    g.fillStyle=col;g.fillText(lbl,lx,ly-7);g.fillStyle='#e8ecffaa';g.fillText(dist,lx,ly+7);g.globalAlpha=1}
+  g.textBaseline='alphabetic';
+  for(const q of st.pops){g.globalAlpha=Math.min(1,q.t*1.5);g.font='700 15px "Chakra Petch",sans-serif';g.fillStyle='#7dffb0';
+    const hw=g.measureText(q.txt).width/2+10,lx=Math.max(hw,Math.min(W-hw,q.x)),ly=Math.max(76,Math.min(H-PH-14,q.y));g.fillText(q.txt,lx,ly-(1.4-q.t)*24);g.globalAlpha=1}
+  if(msgT>0){g.globalAlpha=Math.min(1,msgT);g.font='700 17px "Chakra Petch",sans-serif';g.textAlign='center';g.fillStyle='#ffb13b';g.fillText(msg,W/2,Math.max(70,CY-R*S-34));g.globalAlpha=1}
+  if(st.run&&(st.drag||st.aimHold>0)){g.font='700 12px "Chakra Petch",sans-serif';g.textAlign='center';g.fillStyle='#5fe1ff';g.fillText('ZIELMODUS · Zeit 20 %',W/2,58)}
+  if(st.hurt>0){const v=g.createRadialGradient(W/2,CY,Math.min(W,H)*.3,W/2,CY,Math.max(W,H)*.75);v.addColorStop(0,'#ff3b3000');v.addColorStop(1,'#ff3b30'+Math.round(st.hurt*120).toString(16).padStart(2,'0'));g.fillStyle=v;g.fillRect(0,0,W,H)}
+  // Panel: Zieldaten, Bahnrechner, Feuer
+  const lab=cur.v<vOrb?'fällt zurück':cur.v<vEsc?'Orbit':'Flucht';
+  let rd=`Kanone ${st.sel+1} · Neigung ${Math.round(cur.rel*180/Math.PI)}°${cur.clamped?' (Anschlag)':''} · v ${cur.v}${aim.v>cur.v?' (max)':''} · ${lab} · Energie ${cur.cost.toFixed(0)}`;
+  if(!st.drag&&st.calc<1)rd+=' · Bahnrechner '+Math.round(st.calc*100)+' %';
+  if($('rd').textContent!==rd)$('rd').textContent=rd;
+  let tg='Tippe auf einen Brocken, um ihn zu erfassen';
+  if(st.lock){const r=st.lock,M=MAT[r.mat],hp=Math.max(0,Math.round(100-r.dmg/(M.tough*r.m)*100));
+    const imp=r.imp>=0?'Einschlag in '+Math.max(1,Math.round((r.imp*PH_R-(st.t-r.pt0))/cfg.speed))+' s':'verfehlt (15 s)';
+    let n='';if(PC.hit&&PC.hit.src===r)n=' · Treffer nach '+(PC.hit.t/cfg.speed).toFixed(1).replace('.',',')+' s';
+    else if(st.icTxt)n=' · '+st.icTxt;
+    else if(PC.near)n=' · nächste Annäherung '+(Math.max(0,Math.round(PC.near.d*KM/100)*100)).toLocaleString('de-DE')+' km';
+    tg=`${M.n} · m ${Math.round(r.m)} · Struktur ${hp} % · ${imp}${n}`}
+  if($('tgt').textContent!==tg)$('tgt').textContent=tg;
+  const lf=st.loadT>0?1-st.loadT/(curAm().load*st.up.loadF):1;
+  $('fire').style.setProperty('--p',Math.round(lf*100)+'%');
+  const ft=st.loadT>0?'Lädt…':'Feuer';if($('fire').textContent!==ft)$('fire').textContent=ft;
+  $('fire').disabled=!st.run||cur.cost>st.en||st.loadT>0;
+  $('hull').firstChild.style.width=Math.max(0,st.hull)+'%';
+  $('en').firstChild.style.width=(st.en/st.up.cap*100)+'%';
+  $('wv').textContent='Welle '+Math.max(1,st.wave);$('sc').textContent=st.score;
+}
+
+syncOpts();toMenu();
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(st.run)update(dt*cfg.speed);else st.t+=dt*.3;draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+hot?.snapshot?.(()=>({best}));
+}
+</script>
+</body>
+</html>

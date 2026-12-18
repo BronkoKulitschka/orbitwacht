@@ -1,6 +1,6 @@
 # Orbitwacht
 
-Mobile-Spiel (Web/PWA): Verteidige deinen Heimatplaneten mit einer Planetenkanone. Gravitation von Planet, Mond und Brocken, Atmosphärenbremsung, Orbit- und Fluchtgeschwindigkeit, ½mv² und Impulserhaltung bestimmen jeden Schuss.
+Mobile-Spiel (Web/PWA): Du bedienst eine schwere Planetenkanone von der Oberfläche aus. Bedrohungen werden angekündigt, du analysierst sie, lädst die passende Munition in der richtigen Reihenfolge und stellst Azimut, Elevation und Mündungsgeschwindigkeit so ein, dass die Wurfparabel sie abfängt.
 
 ## Spielen und installieren
 
@@ -12,4 +12,5 @@ Mobile-Spiel (Web/PWA): Verteidige deinen Heimatplaneten mit einer Planetenkanon
 
 - `index.html` – das komplette Spiel
 - `manifest.webmanifest`, `sw.js`, `icon-*.png` – Installierbarkeit und Offline-Betrieb. Bei Änderungen am Spiel `VERSION` in `sw.js` erhöhen.
-- `docs/konzept.md` – Spielkonzept
+- `docs/konzept.md` – Spielkonzept v2 (Oberflächenansicht)
+- `docs/konzept-v1.md`, `v1/index.html` – altes Konzept und alter Prototyp (Draufsicht auf den Orbit), spielbar unter https://bronkokulitschka.github.io/orbitwacht/v1/

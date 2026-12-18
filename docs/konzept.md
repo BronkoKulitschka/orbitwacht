@@ -1,104 +1,107 @@
-# Orbitwacht – Kurzkonzept
+# Orbitwacht – Konzept v2: Die Batterie
 
-Arbeitstitel. Ein Mobile-Spiel, in dem du deinen Heimatplaneten mit einer Planetenkanone verteidigst. Du gewinnst nicht durch schnelles Zielen, sondern durch Verständnis von Gravitation, Bahnen und Impuls.
+Stand: Dezember 2026. Das alte Konzept (Draufsicht auf Planet und Orbit) liegt in [konzept-v1.md](konzept-v1.md), der alte Prototyp unter `v1/`.
 
-## Kernloop
+## Vision in einem Satz
 
-1. **Welle kommt:** Asteroiden (später auch Schiffe) fliegen von außen ein und werden vom Planeten angezogen.
-2. **Zielen:** Durch Ziehen Winkel und Tempo einstellen, eine gepunktete Vorschau zeigt die gekrümmte Flugbahn. Geschossen wird per Feuer-Button.
-3. **Schießen:** Jeder Schuss kostet Energie aus einem Kondensator, der sich langsam auflädt.
-4. **Wirkung:** Kleine Brocken zerbrechen, große werden nur abgelenkt.
-5. **Welle geschafft:** Du wählst 1 von 3 Upgrades, dann kommt die nächste, härtere Welle.
+Du bedienst eine schwere Planetenkanone am Boden. Eine Bedrohung ist angekündigt, und du hast eine Minute, um herauszufinden, was da kommt, die richtige Munition in der richtigen Reihenfolge zu laden und das Geschütz so einzustellen, dass die Ladung im richtigen Moment am richtigen Ort ist.
 
-## Physik im Gameplay
+Das Spiel ist kein Reaktionstest. Die Spannung kommt aus Vorbereitung, Abwägung und Physik: Du gewinnst durch die richtige Entscheidung vor dem Schuss, nicht durch schnelle Finger.
 
-| Prinzip | Wie es ins Spiel eingeht |
+Inspiration (nur Mechanik und Perspektive): Bedienpult-Simulationen mit Blick von der Oberfläche in den Himmel und einer Reihe von Schritten, die alle stimmen müssen. Optik, Namen, Bedrohungen und Inhalte sind eigenständig.
+
+## Design-Säulen
+
+1. **Lesen, dann handeln.** Jede Bedrohung hat eine Signatur. Wer sie liest, wählt die richtige Munition. Wer rät, verschwendet Vorrat und Zeit.
+2. **Die Munition ist das Rätsel.** Es gibt kein bestes Geschoss. Jede Bedrohung verlangt eine bestimmte Art, eine bestimmte Anzahl und oft eine bestimmte Reihenfolge.
+3. **Echte Ballistik.** Azimut, Elevation und Treibladung (Mündungsgeschwindigkeit) bestimmen eine echte Wurfparabel mit g = 9,81 m/s². Der Feuerleitrechner sagt dir, wie weit du daneben liegst, aber nicht, wie du es korrigierst.
+4. **Rechtzeitig bereit.** Das Geschütz schwenkt nur mit endlicher Geschwindigkeit, Laden dauert. Kommen zwei Bedrohungen aus verschiedenen Richtungen, ist die Reihenfolge eine Entscheidung.
+5. **Haptik wie an einem echten Pult.** Jeder Regler rastet hörbar und fühlbar ein, das Laden rumpelt, der Schuss schlägt durch. Große Tasten, eindeutige Zustände, kein Fummeln.
+
+## Perspektive und Bildschirm (Hochformat)
+
+| Bereich | Inhalt |
 |---|---|
-| **Gravitation (1/r²)** | Planet und Mond ziehen Geschosse und Angreifer an. Kein Schuss fliegt gerade, man muss vorhalten und Kurven nutzen. |
-| **Orbit- und Fluchtgeschwindigkeit** | Unter v_Orbit fällt die Granate zurück, darüber kreist sie und wirkt als Mine, über v_Flucht verlässt sie das System. Die Anzeige beim Zielen sagt, in welchem Bereich du bist. |
-| **Kinetische Energie ½mv²** | Energiekosten steigen quadratisch mit der Geschwindigkeit. Doppelt so schnell heißt viermal so teuer. Langsame, clevere Bögen sparen Energie. |
-| **Impulserhaltung** | Treffer sind inelastische Stöße. Ein schwerer Brocken (Masse 20) zerbricht nicht, bekommt aber ein Δv. Früh und quer zur Flugbahn getroffen, verfehlt er den Planeten. |
-| **Bruchschwelle** | Brocken zerbrechen, wenn der übertragene Impuls größer als ein Vielfaches ihrer Masse ist. Mittlere Brocken teilen sich in zwei Hälften mit eigenen Bahnen. |
-| **Einschlagsenergie** | Schaden am Planeten = kinetische Energie des Brockens beim Aufprall. Schnelle, schwere Brocken sind am gefährlichsten. |
-| **Gravitation der Brocken** | Mittlere und schwere Brocken ziehen selbst (GM = m·150, geglättet). Sie lenken Granaten und andere Brocken ab. Ein Schuss knapp an einem schweren Brocken vorbei kann in ihn hineinkurven. |
-| **Zweikörper-Effekte** | Der kreisende Mond lenkt Bahnen ab (Swing-by) und fängt Brocken ab. |
+| **Himmelsblick** (oben, ca. 45 %) | Blick vom Geschützstand in den Himmel, ca. 70° breit, mittig auf die aktuelle Rohrrichtung. Kompassband oben, Elevationsleiter am Rand, Fadenkreuz des Rohrs. Bedrohungen erscheinen als glühende Punkte mit Schweif, außerhalb des Blickfelds als Randpfeil mit Peilung. Die geplante Geschossbahn ist als Punktspur in den Himmel projiziert, der Abfangpunkt als Ring. Ziehen im Himmel schwenkt das Geschütz (fein). |
+| **Bahnprofil** (Mitte) | Seitenansicht: Entfernung gegen Höhe. Bahn der gewählten Bedrohung mit Zeitmarken, die Parabel deines Schusses, der Abfangpunkt mit Zünderradius. Hier sieht man, ob man hoch und früh oder tief und spät abfängt. |
+| **Pult** (unten) | Bedrohungskarten mit Analyse, Feuerleitrechner, Regler für Azimut, Elevation und Mündungsgeschwindigkeit, Munitionsvorrat, Magazin mit vier Plätzen, Zeitfeuer und Feuer. |
 
-## Steuerung (Touch)
+## Kernschleife (eine Bedrohung)
 
-- **Zielen durch Ziehen** wie bei einer Schleuder: Die Gegenrichtung des Zugs gibt den Winkel vor, die Länge das Tempo. Beim Ziehen läuft die Zeit in Zeitlupe.
-- Das Ziel bleibt nach dem Loslassen stehen. Geschossen wird nur mit dem **Feuer**-Button, also kann man mehrmals mit derselben Einstellung feuern.
-- Die Flugbahnvorschau zeigt live die gekrümmte Bahn. Unten stehen Winkel, Tempo, Bahnbereich (fällt zurück, Orbit, Flucht) und Energiekosten.
-- Angreifer außerhalb des Bildes zeigen Pfeile am Rand mit Ankunftszeit und Abstand (rot = schwer, lila ↩ = Rückkehrer).
-- **Hilfslinien der Brocken:** Gestrichelte Bahn für 15 s im Voraus, inklusive Mond und gegenseitiger Anziehung, mit einem Punkt pro Sekunde. Rot mit X: Diese Bahn schlägt auf dem Planeten ein. Beige: verfehlt.
-- **Schussvorschau mit Zeitmarken:** kleine Punkte alle 0,25 s, große jede volle Sekunde. Liegen ein großer Schusspunkt und ein Brockenpunkt mit gleicher Sekunde aufeinander, trifft der Schuss. Ein pulsierender Ring zeigt den vorhergesagten Treffer.
-- Dynamischer Zoom: Die Kamera fährt bis 1,5× raus, wenn schwere Brocken, Rückkehrer oder bald ankommende Ziele knapp außerhalb sind.
+1. **Warnung.** Alarm, Peilung und ungefähre Zeit bis zum Einschlag (60 bis 90 s). Auf der Karte steht nur die Radarsignatur, z. B. „starkes, scharfes Echo".
+2. **Analyse (3 s).** Klärt Art und Masse auf. Es kann immer nur eine Bedrohung gleichzeitig analysiert werden. Man kann auch ohne Analyse schießen, wenn man der Signatur vertraut.
+3. **Munition planen.** Geschosse ins Magazin laden, in der Reihenfolge, in der sie fliegen sollen. Jedes Geschoss braucht 2 bis 2,5 s zum Laden. Der Vorrat pro Welle ist knapp.
+4. **Geschütz einstellen.** Azimut, Elevation und Mündungsgeschwindigkeit. Der Feuerleitrechner zeigt laufend:
+   - **Fehlabstand** am bestmöglichen Abfangpunkt, aufgeteilt in Seite (links/rechts) und Höhe (über/unter der Bahn),
+   - **Feuerzeitpunkt** („Feuer in 14,2 s"), Flugzeit, Abfanghöhe,
+   - **Streuung** (wächst mit der Flugzeit),
+   - ob das Geschütz bis dahin **bereit** ist (Schwenken plus Laden).
+5. **Feuern.** Entweder von Hand oder mit **Zeitfeuer**: Das Geschütz feuert die ganze Magazinfolge automatisch im berechneten Moment, mit 0,25 s Abstand. Das Timing ist damit kein Reaktionstest. Die Einstellung und die Munition bleiben ganz in der Hand des Spielers.
+6. **Wirkung.** Der Annäherungszünder löst aus, wenn das Geschoss nah genug am Ziel ist (Zünderradius je Munition). Danach wird neu bewertet: Was ist übrig? Reicht eine zweite Salve?
 
-## Ziele außerhalb des Bildes
+### Die eigentliche Abwägung beim Einstellen
 
-- **Fluchtgeschwindigkeit** (Bahnenergie > 0) beim Verlassen des Bildes: abgewehrt, mit kurzem Hinweis am Rand.
-- **Gebundene Bahn:** Die Periapsis rp = h²/(GM·(1+e)) entscheidet. Liegt sie sicher über dem Planeten, zählt der Brocken als „sichere Umlaufbahn“. Sonst kehrt er als Gefahr zurück und bleibt als ↩-Pfeil sichtbar.
+Bei fast jeder Kombination aus Elevation und Geschwindigkeit gibt es einen Punkt, an dem sich Parabel und Bedrohungsbahn kreuzen. Die Frage ist, welcher Punkt gut ist:
 
-## Menüs
+- **Hoch und früh abfangen:** lange Flugzeit, also große Streuung. Dafür bleibt Zeit für eine zweite Salve, und Trümmer verglühen.
+- **Tief und spät abfangen:** präzise. Unter 3 km Höhe regnen Reste aber zur Hälfte trotzdem auf die Stadt, und es gibt keine zweite Chance.
+- **Seitliche Bahn:** Die meisten Bedrohungen fliegen nicht genau auf das Geschütz zu. Der richtige Azimut ist dann nicht die aktuelle Peilung, sondern die Peilung des Abfangpunkts (Vorhalt).
 
-- Hauptmenü mit Spielen, Anleitung und Einstellungen (Ton, Vibration, Spieltempo Ruhig/Normal/Schnell), Rekord.
-- Pause-Taste im Spiel (Weiter, Neu starten, Hauptmenü). Das Spiel pausiert automatisch, wenn die App in den Hintergrund geht.
+## Munition
 
-## Progression
-
-- **Wellen:** mehr Angreifer, höherer Anteil schwerer Brocken, schnellere Anflüge.
-- **Upgrades nach jeder Welle (1 aus 3):** größerer Kondensator, schwerere Granaten (mehr Impuls, aber teurer), längere Bahnvorschau, Atmosphärenschild, Reparatur.
-- **Später denkbar:**
-  - Neue Angreifer: Schiffe mit Triebwerken, die gegensteuern; Kometen auf stark elliptischen Bahnen; Schwärme.
-  - Neue Werkzeuge: Orbitalminen, Gravitationsanker, Satelliten-Relais, Planetenrotation, die Geschossen Schwung mitgibt.
-  - Sonnensysteme als Kampagne mit unterschiedlicher Gravitation, Planetengröße und mehreren Monden.
-  - Ein „Labor“-Modus, der die Physik erklärt und Formeln einblendet.
-
-## Prototyp (Stand jetzt)
-
-Enthält: Gravitation von Planet und Mond, Zielen per Ziehen, Schießen per Feuer-Button, Live-Vorschau, Energiekosten ½mv², Impulsübertrag mit Ablenken und Zerbrechen, Einschlagsschaden, Wellen und Upgrades. Läuft im Handy-Browser, ohne Build-Schritt.
-
-## Stand Dezember 2026: Taktik-Update
-
-Inspiration für die Bedienung: das Gefühl, eine schwere Kanone bewusst zu bedienen (Ziel erfassen, Daten lesen, Munition wählen, laden, Bahn rechnen). Alle Namen, Grafiken und Regeln sind eigene.
-
-**Weniger, größere Brocken.** Pro Welle 2 + 0,6·Welle Brocken mit Masse 12 bis 60. Jeder Treffer überträgt Impuls und senkt die Struktur. Ist sie bei 0, zerbricht der Brocken in 2 Teile (Eis in 3). Stücke unter Masse 6 zerfallen zu Staub.
-
-**Materialien**
-
-| Material | Dichte | Struktur je Masse | Typisch |
+| Geschoss | Zünderradius | Ladezeit | Idee |
 |---|---|---|---|
-| Stein | mittel | 14 | Allrounder |
-| Eis | gering (groß) | 8 | spröde, zerspringt in 3 Teile |
-| Metall | hoch (klein) | 28 | kaum zu zerstören, besser ablenken |
-| Geröll | mittel | 6 | Ringstücke |
+| **Penetrator** | 150 m | 2,5 s | Wolframkern, durchschlägt dichtes Material. Zerstört festes Metall Stück für Stück. |
+| **Sprengkopf** | 220 m | 2,0 s | Hochexplosiv. Zerlegt lose oder spröde Körper in eine Trümmerwolke. |
+| **Splitter** | 320 m | 2,0 s | Großer Splitterkegel. Räumt Wolken und Schwärme, gegen Massives nutzlos. |
+| **Thermit** | 170 m | 2,0 s | Brandladung. Schmilzt Eis in Massen, frisst sich langsam durch Metall. |
+| **EMP** | 380 m | 2,0 s | Elektromagnetischer Puls. Richtet keinen Schaden an, schaltet aber Schilde für 2,5 s ab. |
 
-**Geschosse** (Ladezeit, Energie ½mv²)
+## Bedrohungen
 
-| Geschoss | Masse | v max | Wirkung |
+| Bedrohung | Radarsignatur | Verhalten | Gute Antwort |
 |---|---|---|---|
-| Kinetik | 1 | 150 | günstig, solider Impuls |
-| Penetrator | 3 | 110 | viel Impuls, stark gegen Metall, ideal zum Ablenken |
-| Sprengkopf | 1,5 | 130 | Druckwelle (Radius 24), stark gegen Stein und Eis |
-| Zeitzünder | 1,2 | 140 | zerlegt sich nach 0,5 bis 10 s in 16 Splitter, stark gegen Ringe und Eis |
+| **Eisenmeteorit** (40 bis 75 t) | starkes, scharfes Echo | Penetrator −25 t, Thermit −8 t, alles andere prallt ab | 2 bis 3 Penetratoren |
+| **Geröllbrocken** (60 bis 100 t) | breites, diffuses Echo | Sprengkopf zerlegt ihn in eine Wolke (1 Teil je 20 t). Penetrator geht glatt durch. Splitter −5 t | Sprengkopf, dann Splitter |
+| **Eiskomet** (50 bis 90 t) | schwaches Echo, Gasschweif | Thermit −30 t. Sprengkopf zerlegt ihn (1 Teil je 25 t). Penetrator −10 t | 2 bis 3 Thermit |
+| **Schwarm** (6 bis 12 Teile) | viele kleine Echos | ist bereits eine Wolke | Splitter (−3 je Treffer), Sprengkopf (−2) |
+| **Angriffsdrohne** | aktive Abstrahlung | Schild schluckt alles. EMP öffnet ihn für 2,5 s, dann zerstört jeder Treffer | EMP, dann Penetrator oder Splitter in derselben Salve |
 
-**Trümmerringe entstehen aus gesprengten Zielen.** Zerbricht ein Brocken, wird etwa ein Drittel seiner Masse zu Geröll (3 bis 14 Stücke). Die Stücke fliegen mit der Schwerpunktgeschwindigkeit plus Streuung (bis 22) weiter, der Gesamtimpuls bleibt erhalten. In der Ringzone (bis etwa 4 Planetenradien bzw. 45 um den Mond) dämpfen ständige Stöße zwischen den Trümmern die Abweichung von der Kreisbahn. Die Wolke flacht dann zu einem Ring ab. Vereinfacht wird das über eine Dämpfung zur lokalen Kreisgeschwindigkeit gerechnet, statt jeden Stoß einzeln zu simulieren. Kleine Trümmer bremst die dünne Exosphäre stärker (Bremsung ∝ Fläche/Masse), sodass Ringe über Minuten absinken. Damit Ringe möglich sind, fliegen Brocken mit Drehimpuls an (Ziel-Periapsis 0 bis 95): Etwa die Hälfte trifft, der Rest streift den Planeten. Simulation: Beim Zersprengen nahe dem Planeten bleiben rund 30 bis 40 % der Trümmer nach 30 s im Ring (Radius etwa 100 bis 150).
+In Wolken gilt: Splitter −3 Teile, Sprengkopf −2, Penetrator −1, Thermit −3 bei Eis, sonst −1. Unter 8 t verglüht ein Körper in der Atmosphäre.
 
-**Strategisches Zielen**
-- Tippen erfasst ein Ziel: Material, Masse, Struktur, Einschlagszeit, volle 15-s-Bahn.
-- Nach dem Loslassen baut der Bahnrechner die Flugbahn in etwa 0,8 s auf. Beim Ziehen gibt es nur eine 1-s-Schnellrechnung.
-- Die Anzeige nennt die nächste Annäherung des Schusses an das Ziel oder die Trefferzeit.
-- Zeitzünder: Der Zerlegungspunkt wird als Kreis angezeigt.
-- Ladezeit pro Geschoss. Munitionswechsel lädt neu.
+**Schaden an der Stadt** (100 Punkte Struktur): festes Metall 0,6 je Tonne, Geröll und Eis 0,4 je Tonne, Wolken und Schwärme 3 je Teil (Eis 2), Drohne 30.
 
-**Installierbar (PWA).** Manifest, Service Worker (Netz zuerst, offline aus Cache), Icons, Button „App installieren“ im Hauptmenü.
+Damit ergeben sich echte Planungsfragen: Bei 72 t Metall reichen zwei Penetratoren nicht, drei schon. Bei 90 t Geröll braucht man nach dem Sprengkopf fünf Teile zu räumen, also zwei Splitter. Eine Drohne verlangt EMP vorne in der Salve, sonst ist alles verschwendet.
 
-**Kanone fest auf dem Planeten.** Bisher startete jeder Schuss senkrecht von der Oberfläche. Ein senkrechter Schuss wird nur gebremst, aber nicht gekrümmt, deshalb war die Gravitation kaum zu sehen. Jetzt steht die Kanone an einem festen Punkt, der sich mit dem Planeten dreht (0,05 rad/s). Das Rohr schwenkt bis 80° zur Senkrechten, und die Bahngeschwindigkeit der Oberfläche kommt zum Schuss dazu. Flache Schüsse krümmen sich stark. Ziele auf der anderen Seite erreicht man nur über eine Bahn um den Planeten.
+## Wellen und Steigerung
 
-**Größerer Planet, vier Kanonen.** Planetenradius 90 statt 40 (GM angepasst, Orbit- und Fluchtgeschwindigkeit an der Oberfläche bleiben etwa 58 und 82). Mondbahn 380, Ringzone bis 2,8 R. Vier Kanonen stehen im Abstand von 90° und drehen sich mit dem Planeten. Antippen wählt eine Kanone. Jede behält ihr Ziel, ihre Munition und ihren Ladezustand, angezeigt als Ring (grün = geladen). Man kann also verschiedene Munition vorladen und schnell nacheinander feuern.
+1. Ein Eisenmeteorit (lange Warnzeit, Lernwelle)
+2. Ein Geröllbrocken
+3. Ein Eiskomet
+4. Ein Schwarm
+5. Eine Angriffsdrohne
+6. und weiter: zwei bis vier gemischte Bedrohungen aus verschiedenen Richtungen, versetzt um 15 bis 25 s, kürzere Warnzeiten, knapperer Vorrat
 
-**Zielhilfen (Testphase).**
-- **Abfangpunkt:** Der Bahnrechner sucht die Stelle, an der sich Schussbahn und Bahn des erfassten Brockens am nächsten kommen. Ohne erfasstes Ziel nimmt er den nächstgelegenen großen Brocken. Ein Fadenkreuz markiert sie, der Text sagt „Schuss x s zu früh/zu spät“ oder „Timing passt“. Ein gestrichelter Kreis zeigt, wo der Brocken ist, wenn der Schuss ankommt.
-- **Feinjustierung:** Neigung ±0,5° und Tempo ±1 per Taste, gedrückt halten wiederholt.
-- **Magnetisches Einrasten:** Nach dem Loslassen prüft der Rechner ±1,5° um die Zielrichtung. Gibt es dort eine Trefferlösung, rastet das Ziel mit Doppelklick und Vibration ein. Beim Feinjustieren rastet nichts ein.
+Der Vorrat wird pro Welle aufgefüllt. Ungenutzte Geschosse bringen Punkte (Effizienz).
 
-**Weniger Zeitdruck (nach Test).** Statt vier gibt es zwei Kanonen auf gegenüberliegenden Seiten. Das deckt den ganzen Himmel ab, man wählt aber nur zwischen zwei. Zielmodus: Beim Ziehen, Feinjustieren oder Erfassen läuft die Zeit mit 20 %. Das hält bis 2 s nach der letzten Eingabe an und endet mit dem Schuss. Antippen eines Brockens wählt die nähere Kanone und richtet sie grob aus (Neigung mit der kleinsten Annäherung bei gleichem Tempo). Das Einrasten ist großzügiger: ±3° und Tempo ±3.
+## Physik
+
+- Einheiten in Metern und Sekunden, g = 9,81 m/s², keine Luftreibung im Prototyp.
+- Bedrohungen fliegen auf einer geraden, schrägen Bahn mit konstanter Geschwindigkeit von einem Eintrittspunkt (25 bis 30 km entfernt, 18 bis 22 km hoch) zu einem Einschlagpunkt im Stadtgebiet (bis 3 km vom Geschütz).
+- Geschosse fliegen ballistisch (Wurfparabel) mit zufälliger Streuung von 0,12° und 0,4 % Geschwindigkeit.
+- Geschütz: Azimut 0 bis 360°, Elevation 5 bis 85°, Mündungsgeschwindigkeit 400 bis 1400 m/s. Schwenken 12°/s seitlich und 8°/s in der Höhe.
+- Feuerleitrechner: sucht für die aktuelle Einstellung den Feuerzeitpunkt mit dem kleinsten Abstand zwischen Geschoss und Bedrohung. Er berücksichtigt, wann das Geschütz frühestens bereit ist und wann die Bedrohung einschlägt.
+
+## Haptik und Gestaltung
+
+- Kurze Vibration bei jedem Rasterschritt, längere beim Laden, ein harter Stoß beim Schuss, ein Doppelpuls, wenn der Fehlabstand in den Zünderradius fällt („Lösung").
+- Halten der Tasten wiederholt mit steigendem Tempo. Ziehen im Himmel stellt fein nach.
+- Töne: tiefer Wumms beim Schuss, metallisches Klacken beim Laden, Alarmton bei neuer Warnung.
+- Farben: Bernstein für das Geschütz und eigene Bahnen, Cyan für Rechner und Lösung, Rot für Bedrohungen. Große Ziffern in den Anzeigen, nichts unter 11 px.
+- Zeitraffer ×3, wenn man fertig ist und warten muss. Er endet automatisch bei neuer Warnung.
+
+## Prototyp v2: Umfang
+
+Enthalten: Himmelsblick, Bahnprofil, Pult, fünf Geschosse, fünf Bedrohungen, Analyse, Magazin, Zeitfeuer, Wellen 1 bis 5 und gemischte Wellen danach, Hauptmenü, Anleitung mit Wirkungstabelle, Einstellungen, Installation als App.
+
+Offen für später: Radarspur mit Unsicherheit, die mit der Beobachtungszeit schrumpft. Luftreibung und Wind. Ausweichende Drohnen. Mehrere Geschütze im Verbund. Rohrverschleiß und Überhitzung. Kampagne mit Städten und Forschung.
