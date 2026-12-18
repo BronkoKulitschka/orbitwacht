@@ -30,7 +30,7 @@ button:disabled{opacity:.4;cursor:default}
 #city{flex:1;height:8px;border-radius:4px;background:#ffffff1c;overflow:hidden}#city i{display:block;height:100%;width:100%;background:var(--ok);transition:width .3s,background .3s}
 #hud button{min-height:34px;min-width:40px;padding:2px 10px;font-size:14px;border-radius:8px}
 #ff[aria-pressed=true]{background:var(--cy);color:#04202a}
-#tip{position:fixed;left:50%;transform:translateX(-50%);top:200px;max-width:min(92vw,460px);background:#0b1030e6;border:1px solid var(--cy);color:var(--ink);padding:7px 12px;border-radius:10px;font-size:13px;text-align:center;pointer-events:none;z-index:2;transition:opacity .3s}
+#tip{position:fixed;left:44px;top:200px;max-width:min(58vw,340px);background:#0b1030e6;border:1px solid var(--cy);color:var(--ink);padding:7px 12px;border-radius:10px;font-size:13px;text-align:center;pointer-events:none;z-index:2;transition:opacity .3s}
 #tip:empty{opacity:0}
 #pan{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:linear-gradient(#0c1029f2,#070818);border-top:1px solid var(--ln);display:grid;gap:6px;z-index:1}
 #thr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-height:36px}
@@ -506,7 +506,7 @@ function fireSalvo(at){
 function launch(a){
   const az=st.gun.az+gauss()*SIG_A,el=st.gun.el+gauss()*SIG_A,v=st.set.v*(1+gauss()*SIG_V);
   st.sh.push({a,tl:st.t,az,el,v,sa:Math.sin(az*D2R),ca:Math.cos(az*D2R),se:Math.sin(el*D2R),ce:Math.cos(el*D2R),dead:false,pd:{}});
-  st.recoil=1;st.shake=Math.min(1,st.shake+.35);SFX.fire();
+  st.recoil=1;st.fireT=st.t;st.shake=Math.min(1,st.shake+.35);SFX.fire();
 }
 const sPos=(s,t)=>{const tau=t-s.tl,h=s.v*s.ce*tau;return[h*s.sa,h*s.ca,s.v*s.se*tau-G/2*tau*tau]};
 
@@ -592,6 +592,28 @@ const prj=(az,el)=>[W/2+adiff(az,st.gun.az)*K,horizonY()-el*K];
 const prjP=p=>prj(azOf(p),elOf(p));
 const inSky=(x,y,m=0)=>x>-m&&x<W+m&&y>HUD-m&&y<SKY+m;
 
+// ================= Kanonen-Sprite =================
+// Sprite-Sheet assets/cannon.png: 6 Spalten × 4 Zeilen gleich großer Frames, transparenter Hintergrund.
+// Zeile 0 Leerlauf (Schleife), 1 Laden, 2 Schuss mit Rückstoß, 3 Schwenken (Schleife). Fehlt die Datei, bleibt das gezeichnete Rohr.
+// Alternativ kann ein Data-URI in window.CANNON_SPRITE stehen (für die Einzeldatei-Fassung).
+const SPR={img:new Image(),ok:false,cols:6,rows:4};
+SPR.img.onload=()=>{SPR.fw=SPR.img.width/SPR.cols;SPR.fh=SPR.img.height/SPR.rows;SPR.ok=SPR.fw>=16&&SPR.fh>=16};
+SPR.img.src=window.CANNON_SPRITE||'assets/cannon.png';
+function drawCannon(){
+  const fps=10,ld=st.mag.some(m=>m.p>0&&m.p<1),sw=Math.abs(adiff(st.set.az,st.gun.az))+Math.abs(st.set.el-st.gun.el)>.05;
+  let row=0,f;
+  const ft=st.t-(st.fireT??-99);
+  if(ft<6/12){row=2;f=Math.min(5,Math.floor(ft*12))}
+  else if(ld){row=1;const m=st.mag.find(m=>m.p>0&&m.p<1);f=Math.min(5,Math.floor(m.p*6))}
+  else if(sw){row=3;f=Math.floor(st.t*fps)%6}
+  else f=Math.floor(st.t*fps*.6)%6;
+  // Ganzzahlige Skalierung für scharfe Pixel
+  const target=Math.min(W*.5,SKY*.42,260),sc=Math.max(1,Math.floor(target/SPR.fh*2)/2),dw=SPR.fw*sc,dh=SPR.fh*sc;
+  cx.imageSmoothingEnabled=false;
+  cx.drawImage(SPR.img,f*SPR.fw,row*SPR.fh,SPR.fw,SPR.fh,Math.round(W-dw*.96),Math.round(SKY-dh+2),dw,dh);
+  cx.imageSmoothingEnabled=true;
+}
+
 // ================= Zeichnen =================
 function draw(){
   cx.setTransform(DPR,0,0,DPR,0,0);
@@ -674,15 +696,18 @@ function drawSky(){
   st.txt=st.txt.filter(f=>st.t-f.t0<2.6);cx.textAlign='center';cx.font='700 13px "Chakra Petch",sans-serif';
   for(const f of st.txt){const a=st.t-f.t0;let[x,y]=prjP(f.p);x=clamp(x,70,W-70);y=clamp(y,HUD+40,SKY-20)-a*14+(f.k%4)*19;
     cx.globalAlpha=Math.min(1,(2.6-a)*1.5);cx.fillStyle='#070818cc';const w=cx.measureText(f.txt).width+12;cx.fillRect(x-w/2,y-12,w,17);cx.fillStyle=f.c;cx.fillText(f.txt,x,y);cx.globalAlpha=1}
-  // Rohr im Vordergrund
-  {const by=SKY+2,rc=st.recoil*14,len=Math.min(80,SKY*.2)*(0.55+st.gun.el/85*.45);
-    const ty=by-len+rc,w0=64,w1=22;cx.fillStyle='#1b1530';cx.strokeStyle='#ffb13b55';cx.lineWidth=1.5;
-    cx.beginPath();cx.moveTo(W/2-w0/2,by);cx.lineTo(W/2-w1/2,ty);cx.lineTo(W/2+w1/2,ty);cx.lineTo(W/2+w0/2,by);cx.closePath();cx.fill();cx.stroke();
-    cx.fillStyle='#2a2246';cx.fillRect(W/2-w1/2-4,ty-6,w1+8,9);cx.strokeRect(W/2-w1/2-4,ty-6,w1+8,9);
-    if(st.recoil>.7){const gg=cx.createRadialGradient(W/2,ty-10,0,W/2,ty-10,60);gg.addColorStop(0,'#fff6d0');gg.addColorStop(.3,'#ffb13baa');gg.addColorStop(1,'#ffb13b00');cx.fillStyle=gg;cx.beginPath();cx.arc(W/2,ty-10,60,0,7);cx.fill()}}
+  // Kanone im Vordergrund: Pixel-Sprite (assets/cannon.png), sonst gezeichnetes Rohr
+  if(SPR.ok)drawCannon();else
+  {const bx=W-Math.min(70,W*.17),by=SKY+4,tx=W/2,ty=hy-st.gun.el*K,a=Math.atan2(ty-by,tx-bx),L=Math.min(150,SKY*.42)-st.recoil*16,
+      ca=Math.cos(a),sa=Math.sin(a),nx=-sa,ny=ca,w0=30,w1=12,ex=bx+ca*L,ey=by+sa*L;
+    cx.fillStyle='#1b1530';cx.strokeStyle='#ffb13b66';cx.lineWidth=1.5;
+    cx.beginPath();cx.moveTo(bx+nx*w0,by+ny*w0);cx.lineTo(ex+nx*w1,ey+ny*w1);cx.lineTo(ex-nx*w1,ey-ny*w1);cx.lineTo(bx-nx*w0,by-ny*w0);cx.closePath();cx.fill();cx.stroke();
+    cx.save();cx.translate(ex,ey);cx.rotate(a);cx.fillStyle='#2a2246';cx.fillRect(-4,-w1-4,12,2*w1+8);cx.strokeRect(-4,-w1-4,12,2*w1+8);cx.restore();
+    cx.fillStyle='#120d22';cx.beginPath();cx.ellipse(bx,by,58,26,0,Math.PI,2*Math.PI);cx.fill();cx.stroke();
+    if(st.recoil>.7){const fx=ex+ca*14,fy=ey+sa*14,gg=cx.createRadialGradient(fx,fy,0,fx,fy,60);gg.addColorStop(0,'#fff6d0');gg.addColorStop(.3,'#ffb13baa');gg.addColorStop(1,'#ffb13b00');cx.fillStyle=gg;cx.beginPath();cx.arc(fx,fy,60,0,7);cx.fill()}}
   // Elevationsleiter
-  cx.font='500 10px "Chakra Petch",sans-serif';cx.textAlign='right';
-  for(let e=0;e<=80;e+=5){const y=hy-e*K;if(y<HUD+24)break;cx.fillStyle='#ffffff55';cx.fillRect(W-(e%10?6:12),y,e%10?6:12,1);if(!(e%10)){cx.fillStyle='#ffffff88';cx.fillText(e+'°',W-14,y+3.5)}}
+  cx.font='500 10px "Chakra Petch",sans-serif';cx.textAlign='left';
+  for(let e=0;e<=80;e+=5){const y=hy-e*K;if(y<HUD+24)break;cx.fillStyle='#ffffff55';cx.fillRect(0,y,e%10?6:12,1);if(!(e%10)){cx.fillStyle='#ffffff88';cx.fillText(e+'°',14,y+3.5)}}
   // Fadenkreuz (Ist) und Sollmarke
   {const x=W/2,y=hy-st.gun.el*K;cx.strokeStyle='#ffb13b';cx.lineWidth=1.6;cx.beginPath();cx.arc(x,y,13,0,7);
     cx.moveTo(x-26,y);cx.lineTo(x-16,y);cx.moveTo(x+16,y);cx.lineTo(x+26,y);cx.moveTo(x,y-26);cx.lineTo(x,y-16);cx.moveTo(x,y+16);cx.lineTo(x,y+26);cx.stroke();
