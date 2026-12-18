@@ -24,7 +24,7 @@ Inspiration (nur Mechanik und Perspektive): Bedienpult-Simulationen mit Blick vo
 |---|---|
 | **Himmelsblick** (oben, ca. 45 %) | Blick vom Geschützstand in den Himmel, ca. 70° breit, mittig auf die aktuelle Rohrrichtung. Kompassband oben, Elevationsleiter am Rand, Fadenkreuz des Rohrs. Bedrohungen erscheinen als glühende Punkte mit Schweif, außerhalb des Blickfelds als Randpfeil mit Peilung. Die geplante Geschossbahn ist als Punktspur in den Himmel projiziert, der Abfangpunkt als Ring. Ziehen im Himmel schwenkt das Geschütz (fein). |
 | **Bahnprofil** (Mitte) | Seitenansicht: Entfernung gegen Höhe. Bahn der gewählten Bedrohung mit Zeitmarken, die Parabel deines Schusses, der Abfangpunkt mit Zünderradius. Hier sieht man, ob man hoch und früh oder tief und spät abfängt. |
-| **Pult** (unten) | Bedrohungskarten mit Analyse, Feuerleitrechner, Regler für Azimut, Elevation und Mündungsgeschwindigkeit, Munitionsvorrat, Magazin mit vier Plätzen, Zeitfeuer und Feuer. |
+| **Pult** (unten) | Bedrohungskarten mit Analyse, Feuerleitrechner, Regler für Azimut, Elevation und Mündungsgeschwindigkeit, Munitionsvorrat, Magazin mit vier Plätzen, Lösung halten und Feuer. |
 
 ## Kernschleife (eine Bedrohung)
 
@@ -36,7 +36,7 @@ Inspiration (nur Mechanik und Perspektive): Bedienpult-Simulationen mit Blick vo
    - **Feuerzeitpunkt** („Feuer in 14,2 s"), Flugzeit, Abfanghöhe,
    - **Streuung** (wächst mit der Flugzeit),
    - ob das Geschütz bis dahin **bereit** ist (Schwenken plus Laden).
-5. **Feuern.** Entweder von Hand oder mit **Zeitfeuer**: Das Geschütz feuert die ganze Magazinfolge automatisch im berechneten Moment, mit 0,25 s Abstand. Das Timing ist damit kein Reaktionstest. Die Einstellung und die Munition bleiben ganz in der Hand des Spielers.
+5. **Lösung halten und feuern.** Ergibt die Einstellung eine Lösung (Fehlabstand im Zünderradius), kann der Spieler sie festhalten. Das Geschütz führt dann 15 s lang selbst nach, und jeder Schuss in dieser Zeit trifft, sofern das Ziel in Reichweite der eingestellten v₀ ist. Danach geht die Lösung verloren, und es muss neu eingestellt werden. Ein Griff an die Regler oder ein Zielwechsel gibt sie sofort auf. So bleibt das Einstellen die eigentliche Arbeit, das Timing ist kein Reaktionstest, und mehrere Ziele lassen sich nacheinander abarbeiten: einstellen, halten, feuern, nachladen, nächstes Ziel. Die Feuer-Taste zeigt jederzeit, wie weit ein Schuss jetzt danebenginge. Bei gehaltener Lösung wartet sie, bis das Rohr ausgerichtet ist.
 6. **Wirkung.** Der Annäherungszünder löst aus, wenn das Geschoss nah genug am Ziel ist (Zünderradius je Munition). Danach wird neu bewertet: Was ist übrig? Reicht eine zweite Salve?
 
 ### Die eigentliche Abwägung beim Einstellen
@@ -102,6 +102,6 @@ Der Vorrat wird pro Welle aufgefüllt. Ungenutzte Geschosse bringen Punkte (Effi
 
 ## Prototyp v2: Umfang
 
-Enthalten: Himmelsblick, Bahnprofil, Pult, fünf Geschosse, fünf Bedrohungen, Analyse, Magazin, Zeitfeuer, Wellen 1 bis 5 und gemischte Wellen danach, Hauptmenü, Anleitung mit Wirkungstabelle, Einstellungen, Installation als App.
+Enthalten: Himmelsblick, Bahnprofil, Pult, fünf Geschosse, fünf Bedrohungen, Analyse, Magazin, Lösung halten, Wellen 1 bis 5 und gemischte Wellen danach, Hauptmenü, Anleitung mit Wirkungstabelle, Einstellungen, Installation als App.
 
 Offen für später: Radarspur mit Unsicherheit, die mit der Beobachtungszeit schrumpft. Luftreibung und Wind. Ausweichende Drohnen. Mehrere Geschütze im Verbund. Rohrverschleiß und Überhitzung. Kampagne mit Städten und Forschung.
